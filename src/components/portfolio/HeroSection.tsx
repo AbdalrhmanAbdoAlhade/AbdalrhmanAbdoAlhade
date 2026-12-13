@@ -76,11 +76,7 @@ export function HeroSection() {
 
   const isAr = lang === "ar";
 
-  const formatStatValue = (num: number, suffix: string) => {
-    if (suffix === "%") return `${num}%`;
-    if (suffix === "M+") return `+${num}M`;
-    return `+${num}`;
-  };
+ 
 
   return (
     <section
@@ -336,7 +332,7 @@ export function HeroSection() {
                 dir="ltr"
                 className="font-mono text-xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-3xl"
               >
-                {formatStatValue(s.num, s.suffix)}
+             
               </div>
               <div className="mt-0.5 text-[11px] font-semibold leading-snug text-muted-foreground sm:mt-1 sm:text-xs">
                 {isAr ? s.labelAr : s.labelEn}
