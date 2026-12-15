@@ -26,7 +26,7 @@ export function NarrativeShowcaseSection({
   const { lang } = useApp();
   const isAr = lang === "ar";
 
-  // Find a project from the live API first, then fall back to local snapshots.
+  // Find a project from the live API first, then fall back to snapshots.
   const findProject = (sourceId: number): NormalizedProject | undefined => {
     return (
       projects.find((project) =>
@@ -38,18 +38,33 @@ export function NarrativeShowcaseSection({
     );
   };
 
-  // Projects
+  // Find ZEN Cafe.
   const zenCafe = findProject(30);
-  const zala3ba = findProject(36);
-  const gefco = findProject(33);
-  const fazAn = findProject(6);
-  const quran = findProject(37);
 
-  // Use the actual FAZ project cover and mockup images,
-  // but present its official website in this showcase.
-  const fazAnProject: NormalizedProject | undefined = fazAn
-    ? {
-        ...fazAn,
+  // Keep the original five showcase projects in their existing order.
+  // Only exclude ZEN Cafe here because it will be appended as project 06.
+  const originalProjects = (
+    projects.length > 0 ? projects : SNAPSHOT_PROJECTS
+  )
+    .filter(
+      (project) =>
+        !project.sourceIds.some((id) => Number(id) === 30)
+    )
+    .slice(0, 5);
+
+  // Customize FAZ presentation without replacing its original images.
+  const reelItems: NormalizedProject[] = [
+    ...originalProjects.map((project) => {
+      const isFaz = project.sourceIds.some(
+        (id) => Number(id) === 6
+      );
+
+      if (!isFaz) {
+        return project;
+      }
+
+      return {
+        ...project,
         id: "faz-an-showcase",
         title: isAr
           ? "FAZ – منصة فاز للسفر والسياحة"
@@ -69,33 +84,34 @@ export function NarrativeShowcaseSection({
         platforms: ["Web"],
         primaryType: "Web",
         primaryTypeAr: "موقع إلكتروني",
-      }
-    : undefined;
+      };
+    }),
 
-  // The reel always follows this exact order.
-  const reelItems: NormalizedProject[] = [
-    // 01 - ZEN Cafe
-    zenCafe,
-
-    // 02 - Zala3ba
-    zala3ba,
-
-    // 03 - GEFCO
-    gefco
-      ? {
-          ...gefco,
-          title: "GEFCO",
-        }
-      : undefined,
-
-    // 04 - FAZ-AN
-    fazAnProject,
-
-    // 05 - Quran.com
-    quran,
-  ].filter(
-    (project): project is NormalizedProject => Boolean(project)
-  );
+    // Project 06 - ZEN Cafe
+    ...(zenCafe
+      ? [
+          {
+            ...zenCafe,
+            id: "zen-cafe-showcase",
+            title: isAr
+              ? "ZEN Cafe – منصة المقاهي والطلبات الإلكترونية"
+              : "ZEN Cafe",
+            rawTitle: "ZEN Cafe – منصة المقاهي والطلبات الإلكترونية",
+            description: isAr
+              ? "منصة للمقاهي والطلبات الإلكترونية."
+              : "Cafe platform and online ordering website.",
+            shortDescription: isAr
+              ? "منصة للمقاهي والطلبات الإلكترونية."
+              : "Cafe platform and online ordering website.",
+            liveLink: "https://zensacafe.com/",
+            isGooglePlay: false,
+            platforms: ["Web"],
+            primaryType: "Web",
+            primaryTypeAr: "موقع إلكتروني",
+          },
+        ]
+      : []),
+  ];
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -128,9 +144,24 @@ export function NarrativeShowcaseSection({
   const handleOpenProject = () => {
     if (!current) return;
 
-    if (current.id === "faz-an-showcase") {
+    if (
+      current.id === "faz-an-showcase" ||
+      current.sourceIds.some((id) => Number(id) === 6)
+    ) {
       window.open(
         "https://faz-an.com/",
+        "_blank",
+        "noopener,noreferrer"
+      );
+      return;
+    }
+
+    if (
+      current.id === "zen-cafe-showcase" ||
+      current.sourceIds.some((id) => Number(id) === 30)
+    ) {
+      window.open(
+        "https://zensacafe.com/",
         "_blank",
         "noopener,noreferrer"
       );
@@ -402,9 +433,13 @@ export function NarrativeShowcaseSection({
                       ? isAr
                         ? "زيارة الموقع"
                         : "Visit Website"
-                      : isAr
-                        ? "استعراض تفاصيل المنصة"
-                        : "Inspect System"}
+                      : current.id === "zen-cafe-showcase"
+                        ? isAr
+                          ? "زيارة الموقع"
+                          : "Visit Website"
+                        : isAr
+                          ? "استعراض تفاصيل المنصة"
+                          : "Inspect System"}
                   </span>
 
                   <ArrowUpRight className="h-4 w-4" />
