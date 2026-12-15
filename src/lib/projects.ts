@@ -1,39 +1,26 @@
-import { z } from "zod";
-import { SITE_CONFIG } from "@/config/site-config";
+import rawProjectsSnapshot from "@/src/data/rawProjectsFromApi.json";
+import { PROFILE } from "@/src/data/profile";
 
-export const API_BASE = SITE_CONFIG.apiBaseUrl;
+export const API_BASE = PROFILE.apiBaseUrl;
 
-export const imageUrl = (path: string | null | undefined): string | null => {
-  if (!path || path === "None" || path === "null") return null;
-  return path.startsWith("http") ? path : `${API_BASE}${path}`;
-};
-
-export const link = (url: string | null | undefined): string | null => {
-  if (!url || url === "None" || url === "null") return null;
-  return url.startsWith("http") ? url : `https://${url}`;
-};
-
-// Raw item schema from API (lenient to tolerate API changes)
-export const RawProjectSchema = z.object({
-  id: z.union([z.number(), z.string()]),
-  title: z.string(),
-  description: z.string().nullable().optional(),
-  image: z.string().nullable().optional(),
-  github_link: z.string().nullable().optional(),
-  live_link: z.string().nullable().optional(),
-  project_type: z.string().nullable().optional(),
-  duration: z.string().nullable().optional(),
-  end_date: z.string().nullable().optional(),
-  location: z.string().nullable().optional(),
-  created_at: z.string().nullable().optional(),
-  updated_at: z.string().nullable().optional(),
-  // Future-proof optional fields
-  tech_stack: z.array(z.string()).nullable().optional(),
-  category: z.string().nullable().optional(),
-  featured: z.boolean().nullable().optional(),
-});
-
-export type RawProject = z.infer<typeof RawProjectSchema>;
+export interface RawProject {
+  id: number | string;
+  title: string;
+  description?: string | null;
+  image?: string | null;
+  github_link?: string | null;
+  live_link?: string | null;
+  project_type?: string | null;
+  duration?: string | null;
+  end_date?: string | null;
+  location?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  image_mockup?: string | null;
+  tech_stack?: string[] | null;
+  category?: string | null;
+  featured?: boolean | null;
+}
 
 export type ProjectPlatform = "Web" | "Mobile";
 
@@ -47,12 +34,14 @@ export interface NormalizedProject {
   shortDescription: string;
   fullDescriptionFormatted: string;
   image: string | null;
+  mockupImage: string | null;
   placeholderBg: string;
   githubLink: string | null;
   liveLink: string | null;
   isGooglePlay: boolean;
   platforms: ProjectPlatform[];
   primaryType: string;
+  primaryTypeAr: string;
   durationAr: string | null;
   durationEn: string | null;
   endDate: string | null;
@@ -62,10 +51,8 @@ export interface NormalizedProject {
   isFeatured: boolean;
 }
 
-// Featured IDs per specification: BillPro SA (12), Souqna (17), Lawyers ERP (21), UMQ (7), Edutic (13), Asas Al-Jawhara (15)
-const FEATURED_IDS = new Set([12, 17, 21, 7, 13, 15, "12", "17", "21", "7", "13", "15"]);
+const FEATURED_IDS = new Set([12, 17, 21, 7, 13, 15, 31, 32, "12", "17", "21", "7", "13", "15", "31", "32"]);
 
-// Dictionary of tech keywords to scan in description
 const TECH_DICTIONARY: { name: string; regex: RegExp }[] = [
   { name: "Laravel", regex: /\b(laravel)\b/i },
   { name: "Go (Golang)", regex: /\b(go|golang)\b/i },
@@ -90,112 +77,127 @@ const TECH_DICTIONARY: { name: string; regex: RegExp }[] = [
   { name: "WhatsApp API", regex: /(whatsapp|واتساب)/i },
 ];
 
-// Placeholder gradients for projects without an image
 const PLACEHOLDER_GRADIENTS = [
   "from-emerald-950 via-teal-900 to-slate-900",
-  "from-cyan-950 via-blue-900 to-slate-900",
-  "from-violet-950 via-indigo-900 to-slate-900",
+  "from-slate-900 via-emerald-950 to-zinc-900",
+  "from-zinc-900 via-teal-950 to-slate-950",
   "from-slate-900 via-neutral-800 to-slate-950",
-  "from-teal-950 via-emerald-900 to-slate-900",
 ];
 
-// Extract leading emoji from title and clean string
-export function splitEmojiTitle(rawTitle: string): { icon: string; cleanTitle: string } {
-  // Common emoji detection regex at start of string
-  const emojiRegex =
-    /^([\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}]+)\s*(.*)$/u;
-  const match = rawTitle.trim().match(emojiRegex);
-  if (match && match[1] && match[2]) {
-    return {
-      icon: match[1].trim(),
-      cleanTitle: match[2].trim(),
-    };
+function normalizeTitleText(title: string): string {
+  let out = title.trim().replace(/\s+/g, " ");
+  if (/^Durarدرر$/i.test(out)) return "درر (Durar)";
+  if (/^gefco\s*:\s*/i.test(out)) {
+    out = out.replace(/^gefco\s*:\s*/i, "").trim() + " (GEFCO)";
   }
-  // Fallback icon based on keywords
-  let icon = "💻";
-  if (/mobile|app|تطبيق/i.test(rawTitle)) icon = "📱";
-  if (/shop|store|متجر|تجارة/i.test(rawTitle)) icon = "🛒";
-  if (/law|legal|محام/i.test(rawTitle)) icon = "⚖️";
-  if (/jewel|مجوهر/i.test(rawTitle)) icon = "💎";
-  if (/sea|dive|بحر|غوص/i.test(rawTitle)) icon = "🌊";
-  return { icon, cleanTitle: rawTitle.trim() };
+  if (out === "البوابه") return "البوابة";
+  if (/^تطبيق\s+play\s*pro$/i.test(out)) return "تطبيق PlayPro";
+  // Ensure clean spacing around colons/dashes when followed directly by Arabic/Latin letters
+  out = out.replace(/([A-Za-z0-9]):([\u0600-\u06FF])/g, "$1: $2");
+  return out;
 }
 
-// Clean markdown, LaTeX, and messy strings from description
-export function cleanDescription(raw: string | null | undefined): {
+function splitEmojiTitle(rawTitle: string): { icon: string; cleanTitle: string } {
+  const emojiRegex =
+    /^([\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F1E6}-\u{1F1FF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}\uFE0F]+)\s*(.*)$/u;
+  const match = rawTitle.trim().match(emojiRegex);
+  if (match && match[1] && match[2]) {
+    return { icon: match[1].trim(), cleanTitle: normalizeTitleText(match[2]) };
+  }
+  const cleanTitle = normalizeTitleText(rawTitle);
+  let icon = "💻";
+  if (/mobile|app|تطبيق/i.test(cleanTitle)) icon = "📱";
+  if (/shop|store|متجر|تجارة/i.test(cleanTitle)) icon = "🛒";
+  if (/law|legal|محام/i.test(cleanTitle)) icon = "⚖️";
+  if (/jewel|مجوهر|درر|durar/i.test(cleanTitle)) icon = "💎";
+  if (/sea|dive|بحر|غوص/i.test(cleanTitle)) icon = "🌊";
+  return { icon, cleanTitle };
+}
+
+function cleanDescription(rawDesc: string | null | undefined): {
   cleanText: string;
   shortText: string;
   formattedText: string;
 } {
-  if (!raw || raw === "None" || raw === "null") {
+  if (!rawDesc || rawDesc === "None" || rawDesc === "null") {
     return { cleanText: "", shortText: "", formattedText: "" };
   }
+  let text = rawDesc.replace(/\r\n/g, "\n").trim();
 
-  // 1. Replace LaTeX $\rightarrow$ with arrow
-  let text = raw.replace(/\$\\rightarrow\$/g, "←");
-  text = text.replace(/\\text\{([^}]+)\}/g, "$1");
-  text = text.replace(/\$([^$]+)\$/g, "$1");
+  // Replace raw LaTeX notation often returned by rich-text API editors
+  text = text
+    .replace(/\$\\rightarrow\$/g, " ← ")
+    .replace(/\\rightarrow/g, " ← ")
+    .replace(/\$\\text\{([^}]*)\}\s*=\s*\\text\{([^}]*)\}\$/g, "$1 = $2")
+    .replace(/\\text\{([^}]*)\}/g, "$1")
+    // Strip collapsed Markdown table header artifacts
+    .replace(/(?:التصنيف|الميزة|القطاع التشغيلي)\s*(?:الميزات والقدرات البرمجية والتشغيلية|الوصف التشغيلي والبرمجي)/g, "\n")
+    // Break glued emoji section headings onto their own lines
+    .replace(/([^\n])(✨|👥|🛡️|⚖️|🔔|📊|🔐|📝|📱|🏢|🧾|🔄|📦|🛍️|🚚|💳|🎟️|📣|🔗|💰|📂)/g, "$1\n\n$2")
+    // Break inline bullet characters onto new lines
+    .replace(/([^\n])\s*•\s*/g, "$1\n• ");
 
-  // 2. Normalize line breaks
-  text = text.replace(/\r\n/g, "\n");
-
-  // Plain text version (strips markdown bold, lists, etc)
   const plainText = text
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\* /g, "• ")
-    .replace(/#{1,6}\s+/g, "")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/^#+\s*/gm, "")
+    .replace(/^[-*]\s+/gm, "• ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-  // Short snippet max 140 chars
-  let short = plainText.replace(/\n+/g, " ");
-  if (short.length > 140) {
-    short = short.slice(0, 137).trim() + "...";
+  let short = plainText.replace(/\n+/g, " ").replace(/\s+/g, " ").trim();
+  if (short.length > 155) {
+    const sliced = short.slice(0, 155);
+    const lastSpace = sliced.lastIndexOf(" ");
+    short = (lastSpace > 90 ? sliced.slice(0, lastSpace) : sliced).trim() + "…";
   }
 
-  return {
-    cleanText: plainText,
-    shortText: short,
-    formattedText: text,
-  };
+  return { cleanText: plainText, shortText: short, formattedText: text };
 }
 
-// Standardize duration strings
-export function normalizeDuration(rawDuration: string | null | undefined): {
+function formatArabicMonths(n: number): string {
+  if (n === 1) return "شهر واحد";
+  if (n === 1.5) return "شهر ونصف";
+  if (n === 2) return "شهران";
+  if (n === 2.5) return "شهران ونصف";
+  if (Number.isInteger(n) && n >= 3 && n <= 10) return `${n} أشهر`;
+  if (Number.isInteger(n) && n > 10) return `${n} شهراً`;
+  return `${n} شهر`;
+}
+
+function normalizeDuration(rawDuration: string | null | undefined): {
   ar: string | null;
   en: string | null;
 } {
   if (!rawDuration || rawDuration === "None" || rawDuration === "null") {
     return { ar: null, en: null };
   }
-
   const trimmed = rawDuration.trim();
-  // Numbers like "3" or "4"
-  if (/^\d+$/.test(trimmed)) {
-    const n = parseInt(trimmed, 10);
+  if (trimmed === "months" || trimmed === "أشهر" || trimmed === "اشهر") {
+    return { ar: null, en: null };
+  }
+  if (trimmed === "شهر") {
+    return { ar: "شهر واحد", en: "1 month" };
+  }
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const n = parseFloat(trimmed);
     return {
-      ar: `${n} أشهر`,
-      en: `${n} months`,
+      ar: formatArabicMonths(n),
+      en: n === 1 ? "1 month" : `${n} months`,
     };
   }
-
-  // Decimal numbers like "2.5 months"
-  const monthMatch = trimmed.match(/([\d.]+)\s*(?:months?|اشهر|أشهر)/i);
+  const monthMatch = trimmed.match(/([\d.]+)\s*(?:months?|اشهر|أشهر|شهر)/i);
   if (monthMatch && monthMatch[1]) {
-    const n = monthMatch[1];
+    const n = parseFloat(monthMatch[1]);
     return {
-      ar: `${n} أشهر`,
-      en: `${n} months`,
+      ar: formatArabicMonths(n),
+      en: n === 1 ? "1 month" : `${n} months`,
     };
   }
-
-  return {
-    ar: trimmed,
-    en: trimmed,
-  };
+  return { ar: trimmed, en: trimmed };
 }
 
-// Validate and clean live link
-export function sanitizeLiveLink(url: string | null | undefined): {
+function sanitizeLiveLink(url: string | null | undefined): {
   link: string | null;
   isPlayStore: boolean;
 } {
@@ -203,50 +205,30 @@ export function sanitizeLiveLink(url: string | null | undefined): {
     return { link: null, isPlayStore: false };
   }
   let cleaned = url.trim();
-
-  // Ignore invalid generic Google Play links without package id
   if (cleaned.includes("play.google.com/store/games") && !cleaned.includes("id=")) {
     return { link: null, isPlayStore: false };
   }
-
   if (!cleaned.startsWith("http://") && !cleaned.startsWith("https://")) {
     cleaned = `https://${cleaned}`;
   }
-
   const isPlayStore = cleaned.includes("play.google.com/store/apps/details");
   return { link: cleaned, isPlayStore };
 }
 
-// Extract tech stack
-export function extractTechStack(desc: string, existing?: string[] | null): string[] {
+function extractTechStack(desc: string, existing?: string[] | null): string[] {
   if (existing && existing.length > 0) return existing;
   const found: string[] = [];
   for (const { name, regex } of TECH_DICTIONARY) {
-    if (regex.test(desc)) {
-      found.push(name);
-    }
+    if (regex.test(desc)) found.push(name);
   }
-  // Ensure primary core backend/frontend are highlighted if relevant
   return found;
 }
 
-// Normalization & Deduplication Pipeline
-export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
-  const validItems: RawProject[] = [];
-
-  for (const item of rawItems) {
-    const parsed = RawProjectSchema.safeParse(item);
-    if (parsed.success) {
-      validItems.push(parsed.data);
-    }
-  }
-
-  // Deduplication map: key = canonical cleaned title
+export function normalizeProjects(rawItems: RawProject[]): NormalizedProject[] {
   const map = new Map<string, RawProject[]>();
-
-  for (const item of validItems) {
+  for (const item of rawItems) {
+    if (!item || typeof item.title !== "string") continue;
     const { cleanTitle } = splitEmojiTitle(item.title);
-    // Key simplification: normalize spaces & lower case
     const key = cleanTitle.toLowerCase().replace(/\s+/g, " ").trim();
     const list = map.get(key) ?? [];
     list.push(item);
@@ -257,16 +239,12 @@ export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
   let index = 0;
 
   for (const [, group] of map.entries()) {
-    // Pick primary item: prefer item with duration, end_date, valid image, or web
     const primary =
       group.find((g) => g.end_date && g.image) ?? group.find((g) => g.image) ?? group[0];
-
     const sourceIds = group.map((g) => g.id);
     const isFeatured = group.some((g) => FEATURED_IDS.has(g.id) || g.featured === true);
-
     const { icon, cleanTitle } = splitEmojiTitle(primary.title);
 
-    // Merge platforms
     const platformSet = new Set<ProjectPlatform>();
     for (const g of group) {
       const typeStr = (g.project_type || "").toLowerCase();
@@ -282,25 +260,30 @@ export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
         platformSet.add("Web");
       }
     }
-    if (platformSet.size === 0) {
-      platformSet.add("Web");
-    }
+    if (platformSet.size === 0) platformSet.add("Web");
     const platforms = Array.from(platformSet);
 
-    // Best description
     const bestDescItem = group.reduce((prev, curr) =>
       (curr.description?.length ?? 0) > (prev.description?.length ?? 0) ? curr : prev,
     );
     const { shortText, cleanText, formattedText } = cleanDescription(bestDescItem.description);
 
-    // Best image
     const imgItem = group.find((g) => g.image && g.image !== "None" && g.image !== "null");
     let image: string | null = null;
     if (imgItem?.image) {
       image = imgItem.image.startsWith("http") ? imgItem.image : `${API_BASE}${imgItem.image}`;
     }
 
-    // Best live link & play store
+    const mockupItem = group.find(
+      (g) => g.image_mockup && g.image_mockup !== "None" && g.image_mockup !== "null",
+    );
+    let mockupImage: string | null = null;
+    if (mockupItem?.image_mockup) {
+      mockupImage = mockupItem.image_mockup.startsWith("http")
+        ? mockupItem.image_mockup
+        : `${API_BASE}${mockupItem.image_mockup}`;
+    }
+
     let liveLink: string | null = null;
     let isGooglePlay = false;
     for (const g of group) {
@@ -312,7 +295,6 @@ export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
       }
     }
 
-    // Best github link
     let githubLink: string | null = null;
     for (const g of group) {
       if (
@@ -327,19 +309,19 @@ export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
       }
     }
 
-    // Duration & dates
     const dateItem = group.find(
       (g) => g.end_date && g.end_date !== "None" && g.end_date !== "null",
     );
     const endDate = dateItem?.end_date ?? null;
-
     let formattedDateAr: string | null = null;
     let formattedDateEn: string | null = null;
     if (endDate) {
       try {
         const d = new Date(endDate);
-        formattedDateAr = d.toLocaleDateString("ar-EG", { year: "numeric", month: "long" });
-        formattedDateEn = d.toLocaleDateString("en-US", { year: "numeric", month: "short" });
+        if (!Number.isNaN(d.getTime())) {
+          formattedDateAr = d.toLocaleDateString("ar-EG", { year: "numeric", month: "long" });
+          formattedDateEn = d.toLocaleDateString("en-US", { year: "numeric", month: "short" });
+        }
       } catch {
         // ignore invalid date
       }
@@ -350,11 +332,16 @@ export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
     );
     const { ar: durationAr, en: durationEn } = normalizeDuration(durationItem?.duration);
 
-    // Tech stack
     const techStack = extractTechStack(cleanText, primary.tech_stack);
-
     const placeholderBg = PLACEHOLDER_GRADIENTS[index % PLACEHOLDER_GRADIENTS.length];
     index++;
+
+    const primaryTypeAr =
+      platforms.includes("Web") && platforms.includes("Mobile")
+        ? "ويب وتطبيق جوال"
+        : platforms.includes("Mobile")
+          ? "تطبيق جوال"
+          : "تطبيق ويب";
 
     result.push({
       id: primary.id,
@@ -366,12 +353,14 @@ export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
       shortDescription: shortText,
       fullDescriptionFormatted: formattedText,
       image,
+      mockupImage,
       placeholderBg,
       githubLink,
       liveLink,
       isGooglePlay,
       platforms,
       primaryType: platforms.join(" & "),
+      primaryTypeAr,
       durationAr,
       durationEn,
       endDate,
@@ -382,11 +371,9 @@ export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
     });
   }
 
-  // Sort: Featured first, then by endDate (newest first, null at the end)
   result.sort((a, b) => {
     if (a.isFeatured && !b.isFeatured) return -1;
     if (!a.isFeatured && b.isFeatured) return 1;
-
     if (a.endDate && b.endDate) {
       return new Date(b.endDate).getTime() - new Date(a.endDate).getTime();
     }
@@ -398,51 +385,25 @@ export function normalizeProjects(rawItems: unknown[]): NormalizedProject[] {
   return result;
 }
 
-const LOCAL_STORAGE_KEY = "cached_projects_v2";
+export const SNAPSHOT_PROJECTS: NormalizedProject[] = normalizeProjects(
+  rawProjectsSnapshot as RawProject[],
+);
 
-// Fetch with localStorage fallback
-export async function fetchProjects(): Promise<NormalizedProject[]> {
+export async function fetchLiveProjects(): Promise<NormalizedProject[]> {
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5500);
     const res = await fetch(`${API_BASE}/api/projects`, {
       headers: { Accept: "application/json" },
+      signal: controller.signal,
     });
-    if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+    clearTimeout(timeout);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    const list = Array.isArray(data) ? data : (data?.data ?? []);
+    const list: RawProject[] = Array.isArray(data) ? data : (data?.data ?? []);
     const normalized = normalizeProjects(list);
-
-    try {
-      if (typeof window !== "undefined" && normalized.length > 0) {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalized));
-      }
-    } catch {
-      // ignore localStorage quota errors
-    }
-
-    return normalized;
-  } catch (err) {
-    console.warn("fetchProjects failed, trying localStorage fallback:", err);
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed;
-          }
-        }
-      } catch {
-        // ignore
-      }
-    }
-    throw err;
+    return normalized.length > 0 ? normalized : SNAPSHOT_PROJECTS;
+  } catch {
+    return SNAPSHOT_PROJECTS;
   }
 }
-
-export const projectsQueryOptions = {
-  queryKey: ["projects"],
-  queryFn: fetchProjects,
-  staleTime: 5 * 60 * 1000,
-  gcTime: 30 * 60 * 1000,
-  retry: 2,
-};

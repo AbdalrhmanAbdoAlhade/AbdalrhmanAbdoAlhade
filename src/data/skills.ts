@@ -1,11 +1,11 @@
-export interface FrameworkChip {
+export interface FrameworkItem {
   name: string;
   isPrimary?: boolean;
   tooltipAr: string;
   tooltipEn: string;
 }
 
-export interface LanguageCard {
+export interface LanguageSkill {
   id: string;
   code: string;
   name: string;
@@ -14,36 +14,32 @@ export interface LanguageCard {
   summaryAr: string;
   summaryEn: string;
   isPrimarySpecialization: boolean;
-  accentColor: string;
-  borderColor: string;
-  glowColor: string;
-  frameworks: FrameworkChip[];
+  frameworks: FrameworkItem[];
 }
 
-export const MAIN_LANGUAGES: LanguageCard[] = [
+export const LANGUAGE_SKILLS: LanguageSkill[] = [
   {
     id: "php",
     code: "PHP",
-    name: "PHP",
-    badgeAr: "التخصص الأساسي · الأكثر استخداماً",
-    badgeEn: "Core Specialization · Most Used",
-    summaryAr: "العمود الفقري لبناء منصات الـ SaaS متعددة المستأجرين والأنظمة المالية المتوافقة مع ZATCA.",
-    summaryEn: "Backbone for multi-tenant SaaS platforms, ERP systems, and ZATCA-compliant billing.",
+    name: "PHP / Laravel",
+    badgeAr: "التخصص الأساسي · أنظمة SaaS والـ ERP",
+    badgeEn: "Core Specialization · SaaS & ERP",
+    summaryAr:
+      "بناء الأنظمة الخلفية واسعة النطاق ومتعددة المستأجرين، وبنية المدفوعات، وتكاملات ZATCA المعتمدة.",
+    summaryEn:
+      "Architecting multi-tenant cloud backends, payment lifecycles, and ZATCA Phase 2 integrations.",
     isPrimarySpecialization: true,
-    accentColor: "from-indigo-500 to-purple-600",
-    borderColor: "border-purple-500/30",
-    glowColor: "rgba(168, 85, 247, 0.14)",
     frameworks: [
       {
         name: "Laravel",
         isPrimary: true,
-        tooltipAr: "بناء أنظمة SaaS متعددة المستأجرين والربط المباشر مع ZATCA وبوابات الدفع",
-        tooltipEn: "Multi-tenant SaaS platforms, ZATCA Phase 2 e-invoicing & payment gateways",
+        tooltipAr: "بناء أنظمة Multi-Tenant SaaS ومنصات ERP متكاملة وبوابات دفع آمنة",
+        tooltipEn: "Multi-Tenant SaaS platforms, enterprise ERP backends & secure payment flows",
       },
       {
-        name: "Sanctum",
+        name: "Sanctum & Policies",
         isPrimary: true,
-        tooltipAr: "توثيق التوكنات وفحص الصلاحيات الدقيقة (RBAC) عند كل طلب API",
+        tooltipAr: "التحقق من التوكنات وصلاحيات RBAC الدقيقة على مستوى كل طلب API",
         tooltipEn: "Stateless API token authentication and granular RBAC policy gates",
       },
       {
@@ -64,17 +60,15 @@ export const MAIN_LANGUAGES: LanguageCard[] = [
     name: "Go (Golang)",
     badgeAr: "التخصص الأساسي · تزامن وأداء فائق",
     badgeEn: "Core Specialization · High Concurrency",
-    summaryAr: "محرك الخدمات المصغرة (Microservices) والـ APIs فائقة السرعة ذات الاستهلاك المنخفض للذاكرة.",
+    summaryAr:
+      "محرك الخدمات المصغرة (Microservices) وواجهات البرمجة فائقة السرعة ذات الاستهلاك المنخفض للذاكرة.",
     summaryEn: "Engine for low-latency microservices, concurrent workers, and high-throughput APIs.",
     isPrimarySpecialization: true,
-    accentColor: "from-cyan-500 to-blue-600",
-    borderColor: "border-cyan-500/30",
-    glowColor: "rgba(6, 182, 212, 0.14)",
     frameworks: [
       {
         name: "Gin",
         isPrimary: true,
-        tooltipAr: "بناء مايكروسيرفس وAPIs عالية السرعة لمعالجة آلاف الطلبات بالثانية",
+        tooltipAr: "بناء خدمات مصغرة وAPIs عالية السرعة لمعالجة آلاف الطلبات في الثانية",
         tooltipEn: "High-throughput REST microservices handling thousands of req/sec",
       },
       {
@@ -85,7 +79,7 @@ export const MAIN_LANGUAGES: LanguageCard[] = [
       },
       {
         name: "GORM",
-        tooltipAr: "إدارة قواعد البيانات والعلاقات المعقدة والـ ACID Transactions بأمان",
+        tooltipAr: "إدارة قواعد البيانات والعلاقات المعقدة والمعاملات الذرّية (ACID) بأمان تام",
         tooltipEn: "Type-safe ORM with strict ACID transaction management and migrations",
       },
       {
@@ -99,14 +93,12 @@ export const MAIN_LANGUAGES: LanguageCard[] = [
     id: "typescript",
     code: "TS",
     name: "TypeScript",
-    badgeAr: "تطوير شامل · أمان نوعي صارم",
+    badgeAr: "تطوير متكامل · أمان نوعي صارم",
     badgeEn: "Full-Stack · Strict Type Safety",
-    summaryAr: "تطوير واجهات حديثة وخوادم معيارية بعقود بيانات صارمة تمنع الأخطاء وقت البناء.",
-    summaryEn: "End-to-end type-safe frontends and modular backends with zero runtime contract drift.",
+    summaryAr: "تطوير واجهات حديثة وخوادم معيارية بعقود بيانات صارمة تمنع الأخطاء قبل التشغيل.",
+    summaryEn:
+      "End-to-end type-safe frontends and modular backends with zero runtime contract drift.",
     isPrimarySpecialization: false,
-    accentColor: "from-blue-500 to-indigo-600",
-    borderColor: "border-blue-500/25",
-    glowColor: "rgba(59, 130, 246, 0.1)",
     frameworks: [
       {
         name: "Next.js",
@@ -116,7 +108,7 @@ export const MAIN_LANGUAGES: LanguageCard[] = [
       },
       {
         name: "NestJS",
-        tooltipAr: "بنية خوادم مؤسسية مع Dependency Injection وتصميم Modular نظيف",
+        tooltipAr: "بنية خوادم مؤسسية مع Dependency Injection وتصميم معياري نظيف",
         tooltipEn: "Enterprise Node architecture with DI and clean modular boundaries",
       },
       {
@@ -135,9 +127,6 @@ export const MAIN_LANGUAGES: LanguageCard[] = [
     summaryAr: "بناء لوحات تحكم تفاعلية وخدمات لحظية غير متزامنة عبر الويب والخوادم.",
     summaryEn: "Interactive single-page dashboards, WebSockets, and asynchronous event services.",
     isPrimarySpecialization: false,
-    accentColor: "from-amber-500 to-orange-500",
-    borderColor: "border-amber-500/25",
-    glowColor: "rgba(245, 158, 11, 0.1)",
     frameworks: [
       {
         name: "React",
@@ -147,12 +136,12 @@ export const MAIN_LANGUAGES: LanguageCard[] = [
       },
       {
         name: "Node.js",
-        tooltipAr: "الخدمات غير المتزامنة وWebSockets والمهام المجدولة في الخلفية",
+        tooltipAr: "الخدمات غير المتزامنة، اتصالات WebSockets اللحظية، والمهام المجدولة",
         tooltipEn: "Asynchronous I/O services, real-time WebSockets & background workers",
       },
       {
         name: "Express.js",
-        tooltipAr: "بناء بوابات API خفيفة وMiddlewares مخصصة للمصادقة والتوجيه",
+        tooltipAr: "بناء بوابات API خفيفة وبرمجيات وسيطة (Middlewares) مخصصة للمصادقة",
         tooltipEn: "Lightweight API gateways and custom authentication middlewares",
       },
     ],
@@ -190,7 +179,7 @@ export const SUPPORTING_TOOLS: SupportingTool[] = [
     group: "data",
     categoryAr: "تخزين مؤقت وطوابير",
     categoryEn: "Cache & Queues",
-    tooltipAr: "إدارة الطوابير Queues، التخزين المؤقت السريع، وتحديد معدل الطلبات",
+    tooltipAr: "إدارة طوابير المهام (Queues)، والتخزين المؤقت السريع، وتحديد معدل الطلبات",
     tooltipEn: "Queue dispatching, high-speed caching & API rate limiting",
   },
   {
@@ -230,7 +219,7 @@ export const SUPPORTING_TOOLS: SupportingTool[] = [
     group: "devops",
     categoryAr: "الأتمتة والنشر",
     categoryEn: "Automation",
-    tooltipAr: "أتمتة الاختبارات والتجميع والنشر الآلي بدون توقف للخدمة",
+    tooltipAr: "أتمتة الاختبارات والبناء والنشر المستمر دون انقطاع للخدمة",
     tooltipEn: "Automated test runs, build verification and zero-downtime deploys",
   },
 ];

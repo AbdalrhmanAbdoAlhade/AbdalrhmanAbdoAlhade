@@ -1,6 +1,6 @@
 {
-  "name": "عبدالرحمن عبده | Senior Back-End & Full-Stack Portfolio",
-  "description": "بورتفوليو عبدالرحمن عبده – مهندس برمجيات متخصص في بناء منصات متعددة المستأجرين (Multi-Tenancy)، Laravel، Go، React/TypeScript، وتكاملات ZATCA وبوابات الدفع.",
+  "name": "Abdalrhman.dev — Abdalrhman Abdo Portfolio",
+  "description": "Senior Back-End & Full-Stack Engineer specializing in Multi-Tenant SaaS, Laravel, Go, React, RBAC, ZATCA Phase 2 e-invoicing, and scalable cloud architectures.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

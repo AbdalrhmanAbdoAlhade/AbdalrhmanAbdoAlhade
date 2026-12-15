@@ -21,12 +21,10 @@ const RAW_SITES = [
   "lavanderesto.com",
   "quickcart.rouqy-jewellery.com",
   "lawyer.rouqy-jewellery.com",
-  // Mobile apps on Google Play
   "play.google.com/store/apps/details?id=com.kera.zhcoding&hl=ar",
   "play.google.com/store/apps/details?id=umq.app.umq&hl=ar",
   "play.google.com/store/apps/details?id=com.zh.suquna.app",
   "play.google.com/store/apps/details?id=com.zala3ba.zala3baapp&hl=ar",
-  // Live ecosystems & platforms
   "zh-innovation.com",
   "growth-fast.netlify.app",
   "noverys-cars.netlify.app",
@@ -97,7 +95,6 @@ export const LAUNCHED_SITES: LiveSite[] = RAW_SITES.map((entry) => {
   const isApp = entry.startsWith("play.google.com");
   const host = entry.split("/")[0] ?? entry;
   let label = host;
-
   if (isApp) {
     label =
       APP_NAMES[entry] ??
@@ -106,9 +103,7 @@ export const LAUNCHED_SITES: LiveSite[] = RAW_SITES.map((entry) => {
         return id ? (id.split(".").pop() ?? id) : "App";
       })();
   }
-
   const url = entry.startsWith("http") ? entry : `https://${entry}`;
-
   return {
     url,
     label,

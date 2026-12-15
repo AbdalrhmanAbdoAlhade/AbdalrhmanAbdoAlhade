@@ -1,69 +1,68 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AppProvider } from "@/lib/app-context";
-import { Navbar } from "@/components/portfolio/Navbar";
-import { HeroSection } from "@/components/portfolio/HeroSection";
-import { SkillsSection } from "@/components/portfolio/SkillsSection";
-import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
-import { WorkflowSection } from "@/components/portfolio/WorkflowSection";
-import { ArchitectureSection } from "@/components/portfolio/ArchitectureSection";
-import { SitesSection } from "@/components/portfolio/SitesSection";
-import { ContactSection, Footer } from "@/components/portfolio/ContactSection";
-import { IntroTerminal } from "@/components/portfolio/IntroTerminal";
-import { BigStats } from "@/components/portfolio/BigStats";
-import { BuddyNote } from "@/components/portfolio/BuddyNote";
-import { ProjectsCarousel } from "@/components/portfolio/ProjectsCarousel";
-import { StackMarquee } from "@/components/portfolio/StackMarquee";
-import { VoiceToggle } from "@/components/portfolio/VoiceToggle";
-import { BuddyGuide } from "@/components/portfolio/BuddyGuide";
+import { useEffect, useState } from "react";
+import { AppProvider } from "@/src/lib/app-context";
+import { fetchLiveProjects, SNAPSHOT_PROJECTS, type NormalizedProject } from "@/src/lib/projects";
+import { FloatingHeader } from "@/src/components/motion/FloatingHeader";
+import { BuddyGuide } from "@/src/components/motion/BuddySystem";
+import { HeroSection } from "@/src/components/portfolio/HeroSection";
+import { NarrativeShowcaseSection } from "@/src/components/portfolio/NarrativeShowcaseSection";
+import { LogoDialSection } from "@/src/components/portfolio/LogoDialSection";
+import { ProjectsShowcaseSection } from "@/src/components/portfolio/ProjectsShowcaseSection";
+import { EngineeringDepthSection } from "@/src/components/portfolio/EngineeringDepthSection";
+import { SitesAndContactSection } from "@/src/components/portfolio/SitesAndContactSection";
+import { ProjectModal } from "@/src/components/portfolio/ProjectModal";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000,
-    },
-  },
-});
+function PortfolioShell() {
+  const [projects, setProjects] = useState<NormalizedProject[]>(SNAPSHOT_PROJECTS);
+  const [loadingProjects, setLoadingProjects] = useState<boolean>(false);
+  const [selectedProject, setSelectedProject] = useState<NormalizedProject | null>(null);
 
-function PortfolioContent() {
+  useEffect(() => {
+    let active = true;
+    setLoadingProjects(true);
+    fetchLiveProjects()
+      .then((live) => {
+        if (active && live.length > 0) setProjects(live);
+      })
+      .finally(() => {
+        if (active) setLoadingProjects(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased selection:bg-emerald-500/30 selection:text-emerald-300">
-      <IntroTerminal />
-      <VoiceToggle />
+    <div className="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]">
+      <FloatingHeader />
       <BuddyGuide />
-      <Navbar />
-      <main id="top">
+
+      <main>
         <HeroSection />
-        <BigStats />
-        <BuddyNote
-          ar="هو بنى كل المشاريع دي بإيده، وده استعراض صريح."
-          en="He built every one of these. Frankly, it's showing off."
+        <NarrativeShowcaseSection projects={projects} onOpenProject={setSelectedProject} />
+        <LogoDialSection projects={projects} onOpenProject={setSelectedProject} />
+        <ProjectsShowcaseSection
+          projects={projects}
+          loading={loadingProjects}
+          onOpenProject={setSelectedProject}
         />
-        <ProjectsCarousel />
-        <StackMarquee />
-        <SkillsSection />
-        {/* المشاريع والمنصات المنفذة مباشرة تحت اللغات وأطر العمل الرئيسية */}
-        <ProjectsSection />
-        <BuddyNote
-          ar="لو لسه بتقرا، يبقى فيه فرصة نشتغل مع بعض."
-          en="Still reading? That's a good sign we should work together."
-        />
-        <WorkflowSection />
-        <ArchitectureSection />
-        <SitesSection />
-        <ContactSection />
+        <EngineeringDepthSection />
+        <SitesAndContactSection />
       </main>
-      <Footer />
+
+      <ProjectModal
+        project={selectedProject}
+        allProjects={projects}
+        onClose={() => setSelectedProject(null)}
+        onSelectProject={setSelectedProject}
+      />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AppProvider>
-        <PortfolioContent />
-      </AppProvider>
-    </QueryClientProvider>
+    <AppProvider>
+      <PortfolioShell />
+    </AppProvider>
   );
 }

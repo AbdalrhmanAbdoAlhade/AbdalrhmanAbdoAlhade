@@ -1,17 +1,8 @@
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Calendar,
-  Clock,
-  ExternalLink,
-  Github,
-  Play,
-  X,
-} from "lucide-react";
-import { useApp } from "@/lib/app-context";
-import type { NormalizedProject } from "@/lib/projects";
+import { ArrowLeft, ArrowRight, Calendar, Clock, ExternalLink, Github, Square, Volume2, X } from "lucide-react";
+import { useApp } from "@/src/lib/app-context";
+import { isVoiceSupported, stopSpeaking, toggleSpeak, useSpeakingId } from "@/src/lib/voice";
+import type { NormalizedProject } from "@/src/lib/projects";
 
 interface ProjectModalProps {
   project: NormalizedProject | null;
@@ -26,245 +17,314 @@ export function ProjectModal({
   onClose,
   onSelectProject,
 }: ProjectModalProps) {
-  const { t, lang } = useApp();
-  const [imgError, setImgError] = useState(false);
+  const { lang } = useApp();
+  const isAr = lang === "ar";
+  const [viewMode, setViewMode] = useState<"main" | "mockup">("main");
+  const [imgStage, setImgStage] = useState(0);
+  const speakingId = useSpeakingId();
+  const modalSpeechId = project ? `project-modal-${project.id}` : "";
+  const isSpeaking = speakingId === modalSpeechId;
 
   useEffect(() => {
-    setImgError(false);
+    setViewMode("main");
+    setImgStage(0);
   }, [project?.id]);
 
   useEffect(() => {
-    if (!project) return;
-    const prevOverflow = document.body.style.overflow;
+    if (!project) {
+      return;
+    }
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const currentIndex = allProjects.findIndex((p) => p.id === project.id);
-    const navigateBy = (dir: number) => {
-      const nextIdx = currentIndex + dir;
-      if (nextIdx >= 0 && nextIdx < allProjects.length) {
-        onSelectProject(allProjects[nextIdx]);
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        stopSpeaking();
         onClose();
-      } else if (e.key === "ArrowRight") {
-        navigateBy(lang === "ar" ? -1 : 1);
-      } else if (e.key === "ArrowLeft") {
-        navigateBy(lang === "ar" ? 1 : -1);
+      }
+      if (e.key === "ArrowRight" && currentIndex >= 0) {
+        stopSpeaking();
+        const next = isAr
+          ? allProjects[(currentIndex - 1 + allProjects.length) % allProjects.length]
+          : allProjects[(currentIndex + 1) % allProjects.length];
+        if (next) onSelectProject(next);
+      }
+      if (e.key === "ArrowLeft" && currentIndex >= 0) {
+        stopSpeaking();
+        const prevItem = isAr
+          ? allProjects[(currentIndex + 1) % allProjects.length]
+          : allProjects[(currentIndex - 1 + allProjects.length) % allProjects.length];
+        if (prevItem) onSelectProject(prevItem);
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKeyDown);
     };
-  }, [project, lang, allProjects, onClose, onSelectProject]);
+  }, [project, allProjects, onClose, onSelectProject, isAr]);
 
   if (!project) return null;
 
   const currentIndex = allProjects.findIndex((p) => p.id === project.id);
-  const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
-  const nextProject = currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null;
-
-  const handleNavigate = (direction: number) => {
-    const newIndex = currentIndex + direction;
-    if (newIndex >= 0 && newIndex < allProjects.length) {
-      onSelectProject(allProjects[newIndex]);
-    }
+  const hasNav = allProjects.length > 1 && currentIndex >= 0;
+  const goPrev = () => {
+    if (!hasNav) return;
+    stopSpeaking();
+    onSelectProject(allProjects[(currentIndex - 1 + allProjects.length) % allProjects.length]);
+  };
+  const goNext = () => {
+    if (!hasNav) return;
+    stopSpeaking();
+    onSelectProject(allProjects[(currentIndex + 1) % allProjects.length]);
   };
 
-  const durationStr = lang === "ar" ? project.durationAr : project.durationEn;
-  const dateStr = lang === "ar" ? project.formattedDateAr : project.formattedDateEn;
+  const hasBothImages = Boolean(project.image && project.mockupImage);
+  const preferredSrc = viewMode === "mockup" && project.mockupImage ? project.mockupImage : project.image;
+  const fallbackSrc = viewMode === "mockup" ? project.image : project.mockupImage;
+  const activeSrc = imgStage === 0 ? preferredSrc : imgStage === 1 ? fallbackSrc : null;
+
+  const descriptionBlocks = project.description
+    .split(/\n{2,}/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  const spokenSummary = `${project.title}. ${project.shortDescription || project.description}`;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-5"
+      aria-label={project.title}
+      onClick={() => {
+        stopSpeaking();
+        onClose();
+      }}
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-3 backdrop-blur-md sm:p-6"
     >
-      {/* Backdrop */}
       <div
-        onClick={onClose}
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
-      />
-
-      {/* Modal Bottom Sheet Container */}
-      <div className="relative z-10 flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-border bg-card text-card-foreground shadow-2xl sm:rounded-3xl">
-        {/* Mobile Drag Handle Affordance */}
-        <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/30 sm:hidden" />
-
-        {/* Top Bar (40px+ Touch Targets) */}
-        <div className="flex items-center justify-between border-b border-border bg-secondary/30 px-4 py-2.5 sm:px-5 sm:py-3.5">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="shrink-0 text-lg">{project.icon}</span>
-            <span
-              dir="ltr"
-              className="truncate font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400"
-            >
-              #{project.id} · {project.platforms.join(" & ")}
-            </span>
+        onClick={(e) => e.stopPropagation()}
+        className="animate-fade-soft relative flex max-h-[90svh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[var(--rule)] bg-[var(--surface)] shadow-2xl"
+      >
+        {/* Top Modal Bar */}
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--rule)] px-5 py-3.5 sm:px-7">
+          <div className="flex items-center gap-2.5 text-xs text-[var(--muted)]">
+            <span>{isAr ? project.primaryTypeAr : project.primaryType}</span>
+            {project.isFeatured && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-semibold text-[var(--accent)]">
+                  {isAr ? "منصة مميزة" : "Featured"}
+                </span>
+              </>
+            )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex items-center gap-2">
+            {isVoiceSupported() && (
+              <button
+                type="button"
+                onClick={() => toggleSpeak(spokenSummary, isAr ? "ar" : "en", modalSpeechId)}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
+                  isSpeaking
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "border-[var(--rule)] text-[var(--ink)] hover:border-[var(--accent)]"
+                }`}
+              >
+                {isSpeaking ? (
+                  <>
+                    <Square className="h-3 w-3 fill-current" />
+                    <span>{isAr ? "إيقاف" : "Stop"}</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="h-3.5 w-3.5" />
+                    <span>{isAr ? "استمع" : "Listen"}</span>
+                  </>
+                )}
+              </button>
+            )}
+            {hasNav && (
+              <>
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label={isAr ? "المشروع السابق" : "Previous project"}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-[var(--rule)] text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                >
+                  {isAr ? <ArrowRight className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label={isAr ? "المشروع التالي" : "Next project"}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-[var(--rule)] text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                >
+                  {isAr ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+                </button>
+              </>
+            )}
             <button
               type="button"
-              onClick={() => handleNavigate(-1)}
-              disabled={!prevProject}
-              aria-label={t("project_modal_prev")}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border transition-colors active:scale-95 hover:bg-secondary disabled:opacity-30"
-            >
-              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavigate(1)}
-              disabled={!nextProject}
-              aria-label={t("project_modal_next")}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border transition-colors active:scale-95 hover:bg-secondary disabled:opacity-30"
-            >
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t("project_modal_close")}
-              className="ms-1 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors active:scale-95 hover:bg-secondary/80"
+              onClick={() => {
+                stopSpeaking();
+                onClose();
+              }}
+              aria-label={isAr ? "إغلاق" : "Close"}
+              className="grid h-9 w-9 place-items-center rounded-full border border-[var(--rule)] text-[var(--ink)] transition-colors hover:bg-[var(--wash)]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="overflow-y-auto p-4 sm:p-6">
-          {/* Cover Media */}
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-secondary/30">
-            {project.image && !imgError ? (
+        {/* Scrollable Content */}
+        <div key={project.id} className="animate-fade-soft overflow-y-auto p-5 sm:p-8">
+          <div className="mat relative rounded-2xl">
+            {activeSrc ? (
               <img
-                src={project.image}
+                src={activeSrc}
                 alt={project.title}
                 referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className="h-full w-full object-cover"
+                onError={() => setImgStage((s) => s + 1)}
+                className="mat-shot max-h-[380px] object-cover"
               />
             ) : (
               <div
-                className={`flex h-full w-full flex-col items-center justify-center bg-gradient-to-br ${project.placeholderBg} p-6 text-center`}
+                className={`flex h-64 w-4/5 items-center justify-center rounded-xl bg-gradient-to-br ${project.placeholderBg} text-6xl`}
               >
-                <span className="text-4xl sm:text-5xl">{project.icon}</span>
-                <span className="mt-2 font-mono text-sm font-bold text-slate-200 sm:mt-3 sm:text-lg">
-                  {project.title}
-                </span>
-                <span className="mt-1 text-xs text-emerald-300">
-                  {project.platforms.join(" · ")}
-                </span>
+                {project.icon}
+              </div>
+            )}
+
+            {hasBothImages && imgStage === 0 && (
+              <div className="absolute bottom-3 end-3 z-10 inline-flex rounded-full border border-[var(--rule)] bg-[var(--surface)]/90 p-0.5 text-[11px] font-medium shadow-md backdrop-blur-md">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode("main");
+                    setImgStage(0);
+                  }}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${
+                    viewMode === "main"
+                      ? "bg-[var(--ink)] text-[var(--canvas)]"
+                      : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {isAr ? "العرض الأساسي" : "Preview"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewMode("mockup");
+                    setImgStage(0);
+                  }}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${
+                    viewMode === "mockup"
+                      ? "bg-[var(--ink)] text-[var(--canvas)]"
+                      : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {isAr ? "نموذج العرض" : "Mockup"}
+                </button>
               </div>
             )}
           </div>
 
-          {/* Title & Metadata */}
-          <div className="mt-4 sm:mt-5">
-            <h2 id="modal-title" className="text-lg font-black text-foreground sm:text-2xl">
+          <div className="mt-7">
+            <h2 className="text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
               {project.title}
             </h2>
 
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              {durationStr && (
-                <span className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
-                  <span>{durationStr}</span>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--muted)]">
+              {(project.formattedDateAr || project.formattedDateEn) && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>{isAr ? project.formattedDateAr : project.formattedDateEn}</span>
                 </span>
               )}
-              {dateStr && (
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
-                  <span>{dateStr}</span>
-                </span>
-              )}
-              {project.isFeatured && (
-                <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  · Featured Platform
+              {(project.durationAr || project.durationEn) && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5" />
+                  <span>{isAr ? project.durationAr : project.durationEn}</span>
                 </span>
               )}
             </div>
-          </div>
 
-          {/* Tech Stack */}
-          {project.techStack.length > 0 && (
-            <div className="mt-4 border-t border-border pt-3.5">
-              <h4 className="text-xs font-bold text-muted-foreground">{t("project_modal_tech")}</h4>
+            {project.techStack.length > 0 && (
               <div
                 dir="ltr"
-                className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400"
+                className="mt-5 flex flex-wrap gap-x-3 gap-y-1.5 border-y border-[var(--rule)] py-3 font-mono text-xs text-[var(--muted)]"
               >
                 {project.techStack.map((tech, idx) => (
-                  <span key={tech} className="inline-flex items-center gap-2.5">
-                    {idx > 0 && <span className="text-muted-foreground/50">·</span>}
-                    <span>{tech}</span>
+                  <span key={tech}>
+                    {idx > 0 ? "· " : ""}
+                    <span className="text-[var(--ink)]">{tech}</span>
                   </span>
                 ))}
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Description */}
-          <div className="mt-4 border-t border-border pt-3.5">
-            <h4 className="text-xs font-bold text-muted-foreground">
-              {t("project_modal_details")}
-            </h4>
-            <div className="mt-2 whitespace-pre-line text-xs leading-relaxed text-foreground/90 sm:text-sm">
-              {project.fullDescriptionFormatted || project.description}
+            <div className="mt-5 space-y-4 text-sm leading-[1.85] text-[var(--muted)] sm:text-[15px]">
+              {descriptionBlocks.map((block, bIdx) => {
+                const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+                const isBulletBlock = lines.length > 0 && lines.every((l) => l.startsWith("•"));
+                if (isBulletBlock) {
+                  return (
+                    <ul key={bIdx} className="space-y-2 rounded-2xl border border-[var(--rule)]/70 bg-[var(--wash)]/55 p-4">
+                      {lines.map((line, lIdx) => (
+                        <li key={lIdx} className="flex items-start gap-2.5 text-[var(--ink)]">
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                          <span className="text-[var(--muted)]">{line.replace(/^•\s*/, "")}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                }
+                return (
+                  <p key={bIdx} className="whitespace-pre-line">
+                    {block}
+                  </p>
+                );
+              })}
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              {project.liveLink && (
+                <a
+                  href={project.liveLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-metal=""
+                  className="inline-flex items-center gap-2 rounded-[var(--radius-button)] px-5 py-2.5 text-sm font-semibold"
+                >
+                  <span>
+                    {project.isGooglePlay
+                      ? isAr
+                        ? "عرض على Google Play"
+                        : "Open on Google Play"
+                      : isAr
+                        ? "زيارة الموقع الحي"
+                        : "Visit Live Platform"}
+                  </span>
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              )}
+              {project.githubLink && (
+                <a
+                  href={project.githubLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                >
+                  <Github className="h-4 w-4" />
+                  <span>GitHub</span>
+                </a>
+              )}
             </div>
           </div>
-        </div>
-
-        {/* Sticky Bottom Action Bar with Safe-Area Padding */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-border bg-secondary/30 px-4 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:gap-2.5 sm:px-6 sm:py-4">
-          {project.liveLink && (
-            <a
-              href={project.liveLink}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-emerald-950 transition-colors active:scale-[0.98] hover:bg-emerald-400 whitespace-nowrap sm:flex-initial sm:rounded-full sm:text-sm"
-            >
-              {project.isGooglePlay ? (
-                <>
-                  <Play className="h-4 w-4 fill-current" />
-                  <span>{t("google_play")}</span>
-                </>
-              ) : (
-                <>
-                  <ExternalLink className="h-4 w-4" />
-                  <span>{t("live_preview")}</span>
-                </>
-              )}
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          )}
-
-          {project.githubLink && (
-            <a
-              href={project.githubLink}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-border bg-secondary px-4 py-2.5 text-xs font-bold text-foreground transition-colors active:scale-[0.98] hover:border-emerald-500/40 whitespace-nowrap sm:rounded-full sm:text-sm"
-            >
-              <Github className="h-4 w-4" />
-              <span>{t("code")}</span>
-            </a>
-          )}
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="ms-auto inline-flex min-h-[46px] items-center justify-center rounded-xl border border-border px-4 py-2.5 text-xs font-bold text-muted-foreground transition-colors active:scale-[0.98] hover:bg-secondary hover:text-foreground whitespace-nowrap sm:rounded-full"
-          >
-            {t("project_modal_close")}
-          </button>
         </div>
       </div>
     </div>

@@ -21,13 +21,12 @@ export const ARCHITECTURE_PILLARS: ArchitecturePillar[] = [
     titleEn: "Multi-Tenant Cloud Architecture",
     tag: "Isolation & Routing",
     descAr:
-      "تطبيق عزل تام لقواعد البيانات والملفات لكل شركة ومكتب عبر النطاقات الفرعية (Subdomains). بيئة مستقلة تماماً داخل نظام سحابي موحد، متوافق مع معايير هيئة الزكاة والضريبة والجمارك (ZATCA).",
+      "عزل تام لقواعد البيانات والملفات لكل شركة أو مكتب عبر النطاقات الفرعية (Subdomains)؛ بيئة تشغيل مستقلة ضمن منظومة سحابية موحدة متوافقة مع متطلبات هيئة الزكاة والضريبة والجمارك (ZATCA).",
     descEn:
       "Complete database and storage isolation per firm via dynamic subdomain routing. Entirely independent tenant scopes within a unified, ZATCA-compliant cloud infrastructure.",
     language: "php",
     code: `// Multi-Tenancy Middleware: Dynamic Connection & Isolation
-public function handle(Request $request, Closure $next): Response 
-{
+public function handle(Request $request, Closure $next): Response {
     $subdomain = $request->route('subdomain') ?? $this->extractSubdomain($request);
     $tenant = Tenant::where('subdomain', $subdomain)->firstOrFail();
 
@@ -48,18 +47,17 @@ public function handle(Request $request, Closure $next): Response
     titleEn: "Granular RBAC Authorization (5 Roles)",
     tag: "Access Control & Security",
     descAr:
-      "نظام أمان صارم يفصل الأدوار الخمسة مع التحقق من التوكن والصلاحيات عند كل طلب API بدقة وكفاءة عبر سياسات Laravel Policies وSanctum.",
+      "نموذج أمان صارم يفصل بين خمسة أدوار رئيسية، مع التحقق من التوكن والصلاحيات عند كل طلب API بدقة وكفاءة عبر سياسات Laravel Policies وSanctum.",
     descEn:
       "Strict security model governing 5 core personas with token validation and granular policy authorization checked on every incoming API request.",
-    roles: ["Admin (مدير)", "Staff (موظف)", "Client (عميل)", "Lawyer (محامي)", "Law Firm (مكتب)"],
+    roles: ["Admin (مدير)", "Staff (موظف)", "Client (عميل)", "Lawyer (محامٍ)", "Law Firm (مكتب محاماة)"],
     language: "php",
     code: `// Policy Gate: Granular Legal Case Authorization
-public function manageCase(User $user, LegalCase $case): bool 
-{
+public function manageCase(User $user, LegalCase $case): bool {
     if ($user->hasRole('admin')) return true;
 
     if ($user->hasRole('lawyer')) {
-        return $case->assigned_lawyer_id === $user->id 
+        return $case->assigned_lawyer_id === $user->id
             && $case->status->allowsLawyerEdits();
     }
 
@@ -73,11 +71,11 @@ public function manageCase(User $user, LegalCase $case): bool
   {
     id: "mobile-api",
     icon: "Smartphone",
-    titleAr: "واجهات برمجية عالية الأداء (REST APIs)",
+    titleAr: "واجهات برمجية عالية الأداء (RESTful APIs)",
     titleEn: "High-Throughput Mobile & Web REST APIs",
     tag: "Performance & Integrations",
     descAr:
-      "أنظمة خلفية جاهزة للإنتاج تخدم تطبيقات الجوال ولوحات التحكم مع دعم التتبع الجغرافي GPS، إشعارات Firebase الفورية، ومفاتيح عدم التكرار Idempotency.",
+      "أنظمة خلفية جاهزة للإنتاج تخدم تطبيقات الجوال ولوحات التحكم، مع دعم التتبع الجغرافي (GPS)، وإشعارات Firebase الفورية، ومفاتيح عدم التكرار (Idempotency).",
     descEn:
       "Production-ready backends serving mobile apps and reactive web dashboards with live GPS geolocation, Firebase FCM notifications, and idempotency guarantees.",
     language: "http",
@@ -133,7 +131,7 @@ export interface IntegrationBadge {
   nameEn: string;
   categoryAr: string;
   categoryEn: string;
-  icon: string;
+  icon: "CreditCard" | "Truck" | "FileText" | "Bell" | "MessageSquare" | "MapPin";
 }
 
 export const INTEGRATIONS: IntegrationBadge[] = [
