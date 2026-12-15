@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -26,8 +27,7 @@ export function NarrativeShowcaseSection({
   const { lang } = useApp();
   const isAr = lang === "ar";
 
-  // Find a project from the live API first,
-  // then fall back to local snapshots.
+  // Search live API first, then local snapshots.
   const findProject = (sourceId: number): NormalizedProject | undefined => {
     return (
       projects.find((project) =>
@@ -39,22 +39,94 @@ export function NarrativeShowcaseSection({
     );
   };
 
-  // Keep all original projects in their existing order.
-  const originalProjects = [...projects];
+  // Find a project by its title or identifying keywords.
+  const findProjectByKeywords = (
+    keywords: string[]
+  ): NormalizedProject | undefined => {
+    const allProjects = [...projects, ...SNAPSHOT_PROJECTS];
 
-  // Find ZEN Cafe from live projects or local snapshots.
+    return allProjects.find((project) => {
+      const searchableText = [
+        project.title,
+        project.rawTitle,
+        project.shortDescription,
+        project.description,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return keywords.some((keyword) =>
+        searchableText.includes(keyword.toLowerCase())
+      );
+    });
+  };
+
+  // 01 - ZEN Cafe
   const zenCafe = findProject(30);
 
-  // Add ZEN Cafe only if it is not already in the original list.
+  // 02 - Zala3ba
+  const zala3ba = findProject(36);
+
+  // 03 - GEFCO
+  const gefco = findProject(33);
+
+  // 04 - FAZ-AN
+  const fazAn = findProject(6);
+
+  // 05 - Quran.com
+  const quran = findProject(37);
+
+  // 06 - Taswaq / QuickCart
+  const taswaq = findProjectByKeywords([
+    "taswaq",
+    "تسواق",
+    "quickcart",
+  ]);
+
+  // Keep the official FAZ-AN website presentation.
+  const fazAnProject: NormalizedProject | undefined = fazAn
+    ? {
+        ...fazAn,
+        id: "faz-an-showcase",
+        title: isAr
+          ? "FAZ – منصة فاز للسفر والسياحة"
+          : "FAZ-AN",
+        rawTitle: "FAZ – منصة فاز للسفر والسياحة",
+        description: isAr
+          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
+          : "Official FAZ-AN website.",
+        shortDescription: isAr
+          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
+          : "Official FAZ-AN website.",
+        fullDescriptionFormatted: isAr
+          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
+          : "Official FAZ-AN website.",
+        liveLink: "https://faz-an.com/",
+        isGooglePlay: false,
+        platforms: ["Web"],
+        primaryType: "Web",
+        primaryTypeAr: "موقع إلكتروني",
+      }
+    : undefined;
+
+  // Only these six projects are displayed in this section.
+  // No other API projects will appear here.
   const reelItems: NormalizedProject[] = [
-    ...originalProjects,
-    ...(zenCafe &&
-    !originalProjects.some((project) =>
-      project.sourceIds.some((id) => Number(id) === 30)
-    )
-      ? [zenCafe]
-      : []),
-  ];
+    zenCafe,
+    zala3ba,
+    gefco
+      ? {
+          ...gefco,
+          title: "GEFCO",
+        }
+      : undefined,
+    fazAnProject,
+    quran,
+    taswaq,
+  ].filter(
+    (project): project is NormalizedProject => Boolean(project)
+  );
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -86,6 +158,16 @@ export function NarrativeShowcaseSection({
 
   const handleOpenProject = () => {
     if (!current) return;
+
+    if (current.id === "faz-an-showcase") {
+      window.open(
+        "https://faz-an.com/",
+        "_blank",
+        "noopener,noreferrer"
+      );
+      return;
+    }
+
     onOpenProject(current);
   };
 
@@ -321,7 +403,11 @@ export function NarrativeShowcaseSection({
               <div className="absolute inset-x-5 bottom-6 z-10 flex flex-col justify-between gap-4 text-white sm:inset-x-8 sm:bottom-10 sm:flex-row sm:items-end">
                 <div className="max-w-2xl">
                   <h3 className="text-xl font-bold tracking-tight sm:text-3xl">
-                    {current.title}
+                    {current.id === taswaq?.id
+                      ? isAr
+                        ? "تسواق (Taswaq) - منصة QuickCart للتوصيل"
+                        : "Taswaq - QuickCart Delivery Platform"
+                      : current.title}
                   </h3>
 
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/85 sm:text-sm">
@@ -347,9 +433,13 @@ export function NarrativeShowcaseSection({
                   className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-white/25 bg-white/15 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black sm:self-end sm:text-sm"
                 >
                   <span>
-                    {isAr
-                      ? "استعراض تفاصيل المنصة"
-                      : "Inspect System"}
+                    {current.id === "faz-an-showcase"
+                      ? isAr
+                        ? "زيارة الموقع"
+                        : "Visit Website"
+                      : isAr
+                        ? "استعراض تفاصيل المنصة"
+                        : "Inspect System"}
                   </span>
 
                   <ArrowUpRight className="h-4 w-4" />
