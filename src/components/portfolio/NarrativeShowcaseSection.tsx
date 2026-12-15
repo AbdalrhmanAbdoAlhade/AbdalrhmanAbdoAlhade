@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+} from "lucide-react";
 import { useApp } from "@/src/lib/app-context";
-import type { NormalizedProject } from "@/src/lib/projects";
+import {
+  SNAPSHOT_PROJECTS,
+  type NormalizedProject,
+} from "@/src/lib/projects";
 import { ScrollMotionText } from "@/src/components/motion/ScrollMotionText";
 import { BuddySeat } from "@/src/components/motion/BuddySystem";
 
@@ -17,26 +26,116 @@ export function NarrativeShowcaseSection({
   const { lang } = useApp();
   const isAr = lang === "ar";
 
-  const featuredReel = projects.filter((p) => p.image && p.isFeatured).slice(0, 6);
-  const reelItems = featuredReel.length > 0 ? featuredReel : projects.filter((p) => p.image).slice(0, 6);
+  // Find a project from the live API first, then fall back to local snapshots.
+  const findProject = (sourceId: number): NormalizedProject | undefined => {
+    return (
+      projects.find((project) =>
+        project.sourceIds.some((id) => Number(id) === sourceId)
+      ) ??
+      SNAPSHOT_PROJECTS.find((project) =>
+        project.sourceIds.some((id) => Number(id) === sourceId)
+      )
+    );
+  };
+
+  const zenCafe = findProject(30);
+  const zala3ba = findProject(36);
+  const gefco = findProject(33);
+  const quran = findProject(37);
+
+  // FAZ-AN exists in the live-sites list, but has no project record
+  // in the projects API. Do not invent its image or technical details.
+  const fazAnProject: NormalizedProject = {
+    id: "faz-an-showcase",
+    sourceIds: ["faz-an-showcase"],
+    title: "FAZ-AN",
+    rawTitle: "FAZ-AN",
+    icon: "🌐",
+    description: isAr
+      ? "الموقع الرسمي لمنصة FAZ-AN."
+      : "Official FAZ-AN website.",
+    shortDescription: isAr
+      ? "الموقع الرسمي لمنصة FAZ-AN."
+      : "Official FAZ-AN website.",
+    fullDescriptionFormatted: isAr
+      ? "الموقع الرسمي لمنصة FAZ-AN."
+      : "Official FAZ-AN website.",
+    image: null,
+    mockupImage: null,
+    placeholderBg: "from-slate-950 via-indigo-950 to-zinc-900",
+    githubLink: null,
+    liveLink: "https://faz-an.com/",
+    isGooglePlay: false,
+    platforms: ["Web"],
+    primaryType: "Web",
+    primaryTypeAr: "موقع إلكتروني",
+    durationAr: null,
+    durationEn: null,
+    endDate: null,
+    formattedDateAr: null,
+    formattedDateEn: null,
+    techStack: [],
+    isFeatured: true,
+  };
+
+  // The reel always follows this exact order.
+  const reelItems: NormalizedProject[] = [
+    zenCafe,
+    zala3ba,
+    gefco
+      ? {
+          ...gefco,
+          title: "GEFCO",
+        }
+      : undefined,
+    fazAnProject,
+    quran,
+  ].filter(
+    (project): project is NormalizedProject => Boolean(project)
+  );
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const [failedStage, setFailedStage] = useState<Record<string, number>>({});
+  const [failedStage, setFailedStage] = useState<
+    Record<string, number>
+  >({});
 
-  const safeIdx = reelItems.length > 0 ? activeIdx % reelItems.length : 0;
+  const safeIdx =
+    reelItems.length > 0 ? activeIdx % reelItems.length : 0;
 
   useEffect(() => {
     if (paused || hovered || reelItems.length <= 1) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
     const id = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % reelItems.length);
     }, 4500);
+
     return () => clearInterval(id);
   }, [paused, hovered, reelItems.length]);
 
   const current = reelItems[safeIdx];
+
+  const handleOpenProject = () => {
+    if (!current) return;
+
+    if (current.id === "faz-an-showcase") {
+      window.open(
+        "https://faz-an.com/",
+        "_blank",
+        "noopener,noreferrer"
+      );
+      return;
+    }
+
+    onOpenProject(current);
+  };
 
   return (
     <section id="narrative" className="border-t border-[var(--rule)]">
@@ -47,10 +146,14 @@ export function NarrativeShowcaseSection({
             <span className="font-mono text-xs font-bold tabular-nums text-[var(--accent)]">
               01
             </span>
+
             <span aria-hidden="true" className="text-[var(--faint)]">
               /
             </span>
-            <span>{isAr ? "الهندسة المعمارية" : "Engineering"}</span>
+
+            <span>
+              {isAr ? "الهندسة المعمارية" : "Engineering"}
+            </span>
           </div>
 
           <ScrollMotionText
@@ -68,7 +171,7 @@ export function NarrativeShowcaseSection({
             }
           />
 
-          {/* Compact Open-Source Spotlight Link (matching adamperlis.com article link) */}
+          {/* Open Source Spotlight */}
           <a
             href="https://github.com/AbdalrhmanAbdoAlhade/ZH-Zephyr"
             target="_blank"
@@ -78,16 +181,19 @@ export function NarrativeShowcaseSection({
             <div className="grid h-14 w-16 shrink-0 place-items-center rounded-xl bg-[var(--chip)] font-mono text-xs font-bold text-[var(--accent)]">
               PHP 8+
             </div>
+
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold text-[var(--ink)]">
                 ZH-Zephyr Micro-Framework
               </div>
+
               <div className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-[var(--muted)] group-hover:text-[var(--ink)]">
                 <span className="truncate">
                   {isAr
                     ? "إطار عمل MVC خفيف وعالي الأداء بلغة PHP على GitHub"
                     : "Zero-dependency pure PHP MVC on GitHub"}
                 </span>
+
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
               </div>
             </div>
@@ -103,7 +209,7 @@ export function NarrativeShowcaseSection({
         </div>
       </div>
 
-      {/* Live Platform Showcase Reel with Sticky Buddy Pill */}
+      {/* Live Platform Showcase Reel */}
       {current && (
         <div className="wrap pt-2 pb-14">
           <div
@@ -114,7 +220,14 @@ export function NarrativeShowcaseSection({
             <div className="relative aspect-[16/10] max-h-[74svh] w-full overflow-hidden sm:aspect-video">
               {reelItems.map((item, idx) => {
                 const stage = failedStage[String(item.id)] ?? 0;
-                const src = stage === 0 ? item.image : stage === 1 ? item.mockupImage : null;
+
+                const src =
+                  stage === 0
+                    ? item.image
+                    : stage === 1
+                      ? item.mockupImage
+                      : null;
+
                 return (
                   <div
                     key={item.id}
@@ -133,7 +246,8 @@ export function NarrativeShowcaseSection({
                         onError={() =>
                           setFailedStage((prev) => ({
                             ...prev,
-                            [String(item.id)]: (prev[String(item.id)] ?? 0) + 1,
+                            [String(item.id)]:
+                              (prev[String(item.id)] ?? 0) + 1,
                           }))
                         }
                         className="h-full w-full object-cover"
@@ -145,12 +259,13 @@ export function NarrativeShowcaseSection({
                         {item.icon}
                       </div>
                     )}
+
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25" />
                   </div>
                 );
               })}
 
-              {/* Segmented Reel Progress Bars */}
+              {/* Progress Bars */}
               <div className="absolute inset-x-5 top-4 z-10 flex gap-1.5 sm:inset-x-8">
                 {reelItems.map((item, idx) => (
                   <button
@@ -162,23 +277,31 @@ export function NarrativeShowcaseSection({
                   >
                     <span
                       className={`block h-full rounded-full bg-white transition-all duration-500 ${
-                        idx === safeIdx ? "w-full" : idx < safeIdx ? "w-full opacity-60" : "w-0"
+                        idx === safeIdx
+                          ? "w-full"
+                          : idx < safeIdx
+                            ? "w-full opacity-60"
+                            : "w-0"
                       }`}
                     />
                   </button>
                 ))}
               </div>
 
-              {/* Top Overlay Bar inside Reel */}
+              {/* Top Overlay Bar */}
               <div className="relative z-10 flex items-center justify-between px-5 pt-9 text-white sm:px-8">
                 <div className="flex items-center gap-3 font-mono text-xs">
                   <span className="tabular-nums opacity-85">
                     {String(safeIdx + 1).padStart(2, "0")} /{" "}
                     {String(reelItems.length).padStart(2, "0")}
                   </span>
+
                   <span className="opacity-40">·</span>
+
                   <span className="max-w-[16rem] truncate sm:max-w-none">
-                    {isAr ? current.primaryTypeAr : current.primaryType}
+                    {isAr
+                      ? current.primaryTypeAr
+                      : current.primaryType}
                   </span>
                 </div>
 
@@ -186,28 +309,58 @@ export function NarrativeShowcaseSection({
                   <button
                     type="button"
                     onClick={() =>
-                      setActiveIdx((prev) => (prev - 1 + reelItems.length) % reelItems.length)
+                      setActiveIdx(
+                        (prev) =>
+                          (prev - 1 + reelItems.length) %
+                          reelItems.length
+                      )
                     }
                     aria-label={isAr ? "السابق" : "Previous"}
                     className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/60"
                   >
-                    {isAr ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+                    {isAr ? (
+                      <ChevronRight className="h-4 w-4" />
+                    ) : (
+                      <ChevronLeft className="h-4 w-4" />
+                    )}
                   </button>
+
                   <button
                     type="button"
                     onClick={() => setPaused((p) => !p)}
-                    aria-label={paused ? (isAr ? "تشغيل" : "Play") : isAr ? "إيقاف مؤقت" : "Pause"}
+                    aria-label={
+                      paused
+                        ? isAr
+                          ? "تشغيل"
+                          : "Play"
+                        : isAr
+                          ? "إيقاف مؤقت"
+                          : "Pause"
+                    }
                     className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/60"
                   >
-                    {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                    {paused ? (
+                      <Play className="h-3.5 w-3.5" />
+                    ) : (
+                      <Pause className="h-3.5 w-3.5" />
+                    )}
                   </button>
+
                   <button
                     type="button"
-                    onClick={() => setActiveIdx((prev) => (prev + 1) % reelItems.length)}
+                    onClick={() =>
+                      setActiveIdx(
+                        (prev) => (prev + 1) % reelItems.length
+                      )
+                    }
                     aria-label={isAr ? "التالي" : "Next"}
                     className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/60"
                   >
-                    {isAr ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    {isAr ? (
+                      <ChevronLeft className="h-4 w-4" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -215,11 +368,18 @@ export function NarrativeShowcaseSection({
               {/* Bottom Caption & Action */}
               <div className="absolute inset-x-5 bottom-6 z-10 flex flex-col justify-between gap-4 text-white sm:inset-x-8 sm:bottom-10 sm:flex-row sm:items-end">
                 <div className="max-w-2xl">
-                  <h3 className="text-xl font-bold tracking-tight sm:text-3xl">{current.title}</h3>
+                  <h3 className="text-xl font-bold tracking-tight sm:text-3xl">
+                    {current.title}
+                  </h3>
+
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/85 sm:text-sm">
                     {current.shortDescription}
                   </p>
-                  <div dir="ltr" className="mt-2.5 flex flex-wrap gap-2 font-mono text-[11px] text-emerald-300">
+
+                  <div
+                    dir="ltr"
+                    className="mt-2.5 flex flex-wrap gap-2 font-mono text-[11px] text-emerald-300"
+                  >
                     {current.techStack.slice(0, 4).map((tech, i) => (
                       <span key={tech}>
                         {i > 0 ? "· " : ""}
@@ -231,17 +391,26 @@ export function NarrativeShowcaseSection({
 
                 <button
                   type="button"
-                  onClick={() => onOpenProject(current)}
+                  onClick={handleOpenProject}
                   className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-white/25 bg-white/15 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black sm:self-end sm:text-sm"
                 >
-                  <span>{isAr ? "استعراض تفاصيل المنصة" : "Inspect System"}</span>
+                  <span>
+                    {current.id === "faz-an-showcase"
+                      ? isAr
+                        ? "زيارة الموقع"
+                        : "Visit Website"
+                      : isAr
+                        ? "استعراض تفاصيل المنصة"
+                        : "Inspect System"}
+                  </span>
+
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Sticky Floating Buddy Chat Seat under Reel */}
+          {/* Sticky Floating Buddy Chat Seat */}
           <div className="wrap relative z-20 -mt-6 flex justify-center sm:sticky sm:bottom-5 sm:mt-4">
             <BuddySeat
               variant="chat"
