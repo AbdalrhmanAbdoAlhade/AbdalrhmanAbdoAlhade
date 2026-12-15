@@ -26,7 +26,8 @@ export function NarrativeShowcaseSection({
   const { lang } = useApp();
   const isAr = lang === "ar";
 
-  // Find a project from the live API first, then fall back to snapshots.
+  // Find a project from the live API first,
+  // then fall back to local snapshots.
   const findProject = (sourceId: number): NormalizedProject | undefined => {
     return (
       projects.find((project) =>
@@ -38,78 +39,20 @@ export function NarrativeShowcaseSection({
     );
   };
 
-  // Find ZEN Cafe.
+  // Keep all original projects in their existing order.
+  const originalProjects = [...projects];
+
+  // Find ZEN Cafe from live projects or local snapshots.
   const zenCafe = findProject(30);
 
-  // Keep the original five showcase projects in their existing order.
-  // Only exclude ZEN Cafe here because it will be appended as project 06.
-  const originalProjects = (
-    projects.length > 0 ? projects : SNAPSHOT_PROJECTS
-  )
-    .filter(
-      (project) =>
-        !project.sourceIds.some((id) => Number(id) === 30)
-    )
-    .slice(0, 5);
-
-  // Customize FAZ presentation without replacing its original images.
+  // Add ZEN Cafe only if it is not already in the original list.
   const reelItems: NormalizedProject[] = [
-    ...originalProjects.map((project) => {
-      const isFaz = project.sourceIds.some(
-        (id) => Number(id) === 6
-      );
-
-      if (!isFaz) {
-        return project;
-      }
-
-      return {
-        ...project,
-        id: "faz-an-showcase",
-        title: isAr
-          ? "FAZ – منصة فاز للسفر والسياحة"
-          : "FAZ-AN",
-        rawTitle: "FAZ – منصة فاز للسفر والسياحة",
-        description: isAr
-          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
-          : "Official FAZ-AN website.",
-        shortDescription: isAr
-          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
-          : "Official FAZ-AN website.",
-        fullDescriptionFormatted: isAr
-          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
-          : "Official FAZ-AN website.",
-        liveLink: "https://faz-an.com/",
-        isGooglePlay: false,
-        platforms: ["Web"],
-        primaryType: "Web",
-        primaryTypeAr: "موقع إلكتروني",
-      };
-    }),
-
-    // Project 06 - ZEN Cafe
-    ...(zenCafe
-      ? [
-          {
-            ...zenCafe,
-            id: "zen-cafe-showcase",
-            title: isAr
-              ? "ZEN Cafe – منصة المقاهي والطلبات الإلكترونية"
-              : "ZEN Cafe",
-            rawTitle: "ZEN Cafe – منصة المقاهي والطلبات الإلكترونية",
-            description: isAr
-              ? "منصة للمقاهي والطلبات الإلكترونية."
-              : "Cafe platform and online ordering website.",
-            shortDescription: isAr
-              ? "منصة للمقاهي والطلبات الإلكترونية."
-              : "Cafe platform and online ordering website.",
-            liveLink: "https://zensacafe.com/",
-            isGooglePlay: false,
-            platforms: ["Web"],
-            primaryType: "Web",
-            primaryTypeAr: "موقع إلكتروني",
-          },
-        ]
+    ...originalProjects,
+    ...(zenCafe &&
+    !originalProjects.some((project) =>
+      project.sourceIds.some((id) => Number(id) === 30)
+    )
+      ? [zenCafe]
       : []),
   ];
 
@@ -143,31 +86,6 @@ export function NarrativeShowcaseSection({
 
   const handleOpenProject = () => {
     if (!current) return;
-
-    if (
-      current.id === "faz-an-showcase" ||
-      current.sourceIds.some((id) => Number(id) === 6)
-    ) {
-      window.open(
-        "https://faz-an.com/",
-        "_blank",
-        "noopener,noreferrer"
-      );
-      return;
-    }
-
-    if (
-      current.id === "zen-cafe-showcase" ||
-      current.sourceIds.some((id) => Number(id) === 30)
-    ) {
-      window.open(
-        "https://zensacafe.com/",
-        "_blank",
-        "noopener,noreferrer"
-      );
-      return;
-    }
-
     onOpenProject(current);
   };
 
@@ -429,17 +347,9 @@ export function NarrativeShowcaseSection({
                   className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-white/25 bg-white/15 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black sm:self-end sm:text-sm"
                 >
                   <span>
-                    {current.id === "faz-an-showcase"
-                      ? isAr
-                        ? "زيارة الموقع"
-                        : "Visit Website"
-                      : current.id === "zen-cafe-showcase"
-                        ? isAr
-                          ? "زيارة الموقع"
-                          : "Visit Website"
-                        : isAr
-                          ? "استعراض تفاصيل المنصة"
-                          : "Inspect System"}
+                    {isAr
+                      ? "استعراض تفاصيل المنصة"
+                      : "Inspect System"}
                   </span>
 
                   <ArrowUpRight className="h-4 w-4" />
