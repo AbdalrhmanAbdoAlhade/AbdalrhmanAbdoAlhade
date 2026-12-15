@@ -38,6 +38,7 @@ export function NarrativeShowcaseSection({
     );
   };
 
+  // Projects
   const zenCafe = findProject(30);
   const zala3ba = findProject(36);
   const gefco = findProject(33);
@@ -73,15 +74,24 @@ export function NarrativeShowcaseSection({
 
   // The reel always follows this exact order.
   const reelItems: NormalizedProject[] = [
+    // 01 - ZEN Cafe
     zenCafe,
+
+    // 02 - Zala3ba
     zala3ba,
+
+    // 03 - GEFCO
     gefco
       ? {
           ...gefco,
           title: "GEFCO",
         }
       : undefined,
+
+    // 04 - FAZ-AN
     fazAnProject,
+
+    // 05 - Quran.com
     quran,
   ].filter(
     (project): project is NormalizedProject => Boolean(project)
