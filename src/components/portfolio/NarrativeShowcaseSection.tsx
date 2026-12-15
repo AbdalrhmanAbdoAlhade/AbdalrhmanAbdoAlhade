@@ -41,42 +41,35 @@ export function NarrativeShowcaseSection({
   const zenCafe = findProject(30);
   const zala3ba = findProject(36);
   const gefco = findProject(33);
+  const fazAn = findProject(6);
   const quran = findProject(37);
 
-  // FAZ-AN exists in the live-sites list, but has no project record
-  // in the projects API. Do not invent its image or technical details.
-  const fazAnProject: NormalizedProject = {
-    id: "faz-an-showcase",
-    sourceIds: ["faz-an-showcase"],
-    title: "FAZ-AN",
-    rawTitle: "FAZ-AN",
-    icon: "🌐",
-    description: isAr
-      ? "الموقع الرسمي لمنصة FAZ-AN."
-      : "Official FAZ-AN website.",
-    shortDescription: isAr
-      ? "الموقع الرسمي لمنصة FAZ-AN."
-      : "Official FAZ-AN website.",
-    fullDescriptionFormatted: isAr
-      ? "الموقع الرسمي لمنصة FAZ-AN."
-      : "Official FAZ-AN website.",
-    image: null,
-    mockupImage: null,
-    placeholderBg: "from-slate-950 via-indigo-950 to-zinc-900",
-    githubLink: null,
-    liveLink: "https://faz-an.com/",
-    isGooglePlay: false,
-    platforms: ["Web"],
-    primaryType: "Web",
-    primaryTypeAr: "موقع إلكتروني",
-    durationAr: null,
-    durationEn: null,
-    endDate: null,
-    formattedDateAr: null,
-    formattedDateEn: null,
-    techStack: [],
-    isFeatured: true,
-  };
+  // Use the actual FAZ project cover and mockup images,
+  // but present its official website in this showcase.
+  const fazAnProject: NormalizedProject | undefined = fazAn
+    ? {
+        ...fazAn,
+        id: "faz-an-showcase",
+        title: isAr
+          ? "FAZ – منصة فاز للسفر والسياحة"
+          : "FAZ-AN",
+        rawTitle: "FAZ – منصة فاز للسفر والسياحة",
+        description: isAr
+          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
+          : "Official FAZ-AN website.",
+        shortDescription: isAr
+          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
+          : "Official FAZ-AN website.",
+        fullDescriptionFormatted: isAr
+          ? "الموقع الرسمي لمنصة فاز للسفر والسياحة."
+          : "Official FAZ-AN website.",
+        liveLink: "https://faz-an.com/",
+        isGooglePlay: false,
+        platforms: ["Web"],
+        primaryType: "Web",
+        primaryTypeAr: "موقع إلكتروني",
+      }
+    : undefined;
 
   // The reel always follows this exact order.
   const reelItems: NormalizedProject[] = [
