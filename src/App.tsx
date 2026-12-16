@@ -1,68 +1,55 @@
-import { useEffect, useState } from "react";
-import { AppProvider } from "@/src/lib/app-context";
-import { fetchLiveProjects, SNAPSHOT_PROJECTS, type NormalizedProject } from "@/src/lib/projects";
-import { FloatingHeader } from "@/src/components/motion/FloatingHeader";
-import { BuddyGuide } from "@/src/components/motion/BuddySystem";
-import { HeroSection } from "@/src/components/portfolio/HeroSection";
-import { NarrativeShowcaseSection } from "@/src/components/portfolio/NarrativeShowcaseSection";
-import { LogoDialSection } from "@/src/components/portfolio/LogoDialSection";
-import { ProjectsShowcaseSection } from "@/src/components/portfolio/ProjectsShowcaseSection";
-import { EngineeringDepthSection } from "@/src/components/portfolio/EngineeringDepthSection";
-import { SitesAndContactSection } from "@/src/components/portfolio/SitesAndContactSection";
-import { ProjectModal } from "@/src/components/portfolio/ProjectModal";
+import { inject } from "@vercel/analytics";
+import { AppProvider, useApp } from "@/src/lib/app-context";
+import { NarrationProvider } from "@/src/lib/narration";
+import { Header } from "@/src/components/site/Header";
+import { Hero } from "@/src/components/site/Hero";
+import { TerminalIntro } from "@/src/components/site/TerminalIntro";
+import { Stats } from "@/src/components/site/Stats";
+import { Work } from "@/src/components/site/Work";
+import { Skills } from "@/src/components/site/Skills";
+import { Services } from "@/src/components/site/Services";
+import { Process } from "@/src/components/site/Process";
+import { Content } from "@/src/components/site/Content";
+import { Testimonials } from "@/src/components/site/Testimonials";
+import { Contact } from "@/src/components/site/Contact";
+import { Footer } from "@/src/components/site/Footer";
 
-function PortfolioShell() {
-  const [projects, setProjects] = useState<NormalizedProject[]>(SNAPSHOT_PROJECTS);
-  const [loadingProjects, setLoadingProjects] = useState<boolean>(false);
-  const [selectedProject, setSelectedProject] = useState<NormalizedProject | null>(null);
+inject();
 
-  useEffect(() => {
-    let active = true;
-    setLoadingProjects(true);
-    fetchLiveProjects()
-      .then((live) => {
-        if (active && live.length > 0) setProjects(live);
-      })
-      .finally(() => {
-        if (active) setLoadingProjects(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
+function Page() {
+  const { d } = useApp();
   return (
-    <div className="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]">
-      <FloatingHeader />
-      <BuddyGuide />
-
-      <main>
-        <HeroSection />
-        <NarrativeShowcaseSection projects={projects} onOpenProject={setSelectedProject} />
-        <LogoDialSection projects={projects} onOpenProject={setSelectedProject} />
-        <ProjectsShowcaseSection
-          projects={projects}
-          loading={loadingProjects}
-          onOpenProject={setSelectedProject}
-        />
-        <EngineeringDepthSection />
-        <SitesAndContactSection />
+    <>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+      >
+        {d.a11y.skip}
+      </a>
+      <Header />
+      <main id="main">
+        <Hero />
+        <TerminalIntro />
+        <Stats />
+        <Work />
+        <Skills />
+        <Services />
+        <Process />
+        <Content />
+        <Testimonials />
+        <Contact />
       </main>
-
-      <ProjectModal
-        project={selectedProject}
-        allProjects={projects}
-        onClose={() => setSelectedProject(null)}
-        onSelectProject={setSelectedProject}
-      />
-    </div>
+      <Footer />
+    </>
   );
 }
 
 export default function App() {
   return (
     <AppProvider>
-      <PortfolioShell />
+      <NarrationProvider>
+        <Page />
+      </NarrationProvider>
     </AppProvider>
   );
 }
