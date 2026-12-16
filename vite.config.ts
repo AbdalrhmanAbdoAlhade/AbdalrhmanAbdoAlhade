@@ -28,12 +28,17 @@ export default defineConfig(() => {
         },
       },
     ],
+    optimizeDeps: {
+      include: ['react', 'react-dom', 'react-dom/client'],
+    },
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
+      allowedHosts: ['sb-368kq4ys9fpn.vercel.run'],
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
