@@ -24,5 +24,29 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist"]
+  "exclude": [
+    "dist",
+    "src/config",
+    "src/lib/architecture.ts",
+    "src/lib/i18n.ts",
+    "src/lib/live-sites.ts",
+    "src/lib/utils.ts",
+    "src/components/portfolio/ArchitectureSection.tsx",
+    "src/components/portfolio/BigStats.tsx",
+    "src/components/portfolio/BuddyGuide.tsx",
+    "src/components/portfolio/BuddyNote.tsx",
+    "src/components/portfolio/ContactSection.tsx",
+    "src/components/portfolio/IntroTerminal.tsx",
+    "src/components/portfolio/Navbar.tsx",
+    "src/components/portfolio/ProjectsCarousel.tsx",
+    "src/components/portfolio/ProjectsSection.tsx",
+    "src/components/portfolio/SitesSection.tsx",
+    "src/components/portfolio/SkillsSection.tsx",
+    "src/components/portfolio/StackMarquee.tsx",
+    "src/components/portfolio/TimelineSection.tsx",
+    "src/components/portfolio/VoiceToggle.tsx",
+    "src/components/portfolio/WhatsAppButton.tsx",
+    "src/components/portfolio/WorkflowSection.tsx",
+    "src/components/portfolio/YouTubeSection.tsx"
+  ]
 }

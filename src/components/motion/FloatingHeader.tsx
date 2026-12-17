@@ -50,8 +50,8 @@ export function FloatingHeader() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex justify-center px-4 pt-3.5">
-        <div className="pointer-events-auto inline-flex h-11 items-center gap-1 rounded-full border border-[var(--rule)] bg-[var(--surface)]/85 px-1.5 shadow-[0_12px_36px_-14px_rgba(0,0,0,0.22)] backdrop-blur-xl">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex justify-center px-3 pt-3 sm:px-4 sm:pt-3.5">
+        <div className="pointer-events-auto inline-flex h-11 max-w-[calc(100vw-1.5rem)] items-center gap-1 rounded-full border border-[var(--rule)] bg-[var(--surface)]/85 px-1.5 shadow-[0_12px_36px_-14px_rgba(0,0,0,0.22)] backdrop-blur-xl">
           <button
             type="button"
             onClick={scrollHome}
@@ -159,7 +159,7 @@ export function FloatingHeader() {
           role="dialog"
           aria-modal="true"
           aria-label={isAr ? "قائمة التنقل" : "Navigation Menu"}
-          className="animate-fade-soft fixed inset-0 z-[60] overflow-y-auto bg-[var(--canvas)]/96 px-6 pt-24 pb-12 backdrop-blur-2xl"
+          className="animate-fade-soft fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-[var(--canvas)]/96 px-5 pt-20 pb-10 backdrop-blur-2xl sm:px-6 sm:pt-24 sm:pb-12"
         >
           <div className="mx-auto flex min-h-full max-w-4xl flex-col justify-between gap-10">
             <div>
@@ -181,7 +181,7 @@ export function FloatingHeader() {
                       <a
                         href={item.href}
                         onClick={() => setMenuOpen(false)}
-                        className="group inline-flex items-baseline gap-4 py-2 text-[1.35rem] leading-tight text-[var(--muted)] transition-all duration-150 hover:text-[var(--ink)] sm:text-[1.75rem]"
+                        className="group flex min-h-[44px] items-baseline gap-4 py-2 text-[1.2rem] leading-tight text-[var(--muted)] transition-all duration-150 hover:text-[var(--ink)] sm:text-[1.75rem]"
                       >
                         <span className="font-mono text-xs tabular-nums text-[var(--faint)] group-hover:text-[var(--accent)]">
                           {item.num}

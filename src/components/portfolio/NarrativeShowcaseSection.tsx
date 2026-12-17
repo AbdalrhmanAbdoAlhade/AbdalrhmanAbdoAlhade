@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -133,6 +133,7 @@ export function NarrativeShowcaseSection({
   const [failedStage, setFailedStage] = useState<
     Record<string, number>
   >({});
+  const touchStartXRef = useRef<number | null>(null);
 
   const safeIdx =
     reelItems.length > 0 ? activeIdx % reelItems.length : 0;
@@ -248,18 +249,30 @@ export function NarrativeShowcaseSection({
           <div
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartXRef.current === null || reelItems.length <= 1) return;
+              const endX = e.changedTouches[0]?.clientX;
+              const startX = touchStartXRef.current;
+              touchStartXRef.current = null;
+              if (typeof endX !== "number") return;
+              const dx = endX - startX;
+              if (Math.abs(dx) < 40) return;
+              const dir = dx < 0 ? 1 : -1;
+              const step = isAr ? -dir : dir;
+              setActiveIdx((prev) => (prev + step + reelItems.length) % reelItems.length);
+            }}
             className="relative mx-auto w-full overflow-hidden rounded-[var(--radius-media)] border border-[var(--rule)] bg-[var(--wash)] shadow-[0_24px_64px_-24px_rgba(0,0,0,0.22)]"
           >
-            <div className="relative aspect-[16/10] max-h-[74svh] w-full overflow-hidden sm:aspect-video">
+            <div className="relative flex min-h-[370px] w-full flex-col justify-between overflow-hidden sm:block sm:aspect-video sm:max-h-[74svh] sm:min-h-0">
               {reelItems.map((item, idx) => {
                 const stage = failedStage[String(item.id)] ?? 0;
-
-                const src =
-                  stage === 0
-                    ? item.image
-                    : stage === 1
-                      ? item.mockupImage
-                      : null;
+                const sources = [item.image, item.mockupImage].filter(
+                  (v): v is string => Boolean(v)
+                );
+                const src = sources[stage] ?? null;
 
                 return (
                   <div
@@ -293,23 +306,23 @@ export function NarrativeShowcaseSection({
                       </div>
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/55 sm:from-black/85 sm:via-black/35 sm:to-black/25" />
                   </div>
                 );
               })}
 
               {/* Progress Bars */}
-              <div className="absolute inset-x-5 top-4 z-10 flex gap-1.5 sm:inset-x-8">
+              <div className="relative z-10 flex gap-1.5 px-4 pt-3.5 sm:absolute sm:inset-x-8 sm:top-4 sm:px-0 sm:pt-0">
                 {reelItems.map((item, idx) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setActiveIdx(idx)}
                     aria-label={item.title}
-                    className="h-1 flex-1 overflow-hidden rounded-full bg-white/25 transition-colors hover:bg-white/45"
+                    className="relative h-1 flex-1 rounded-full bg-white/25 transition-colors after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] hover:bg-white/45"
                   >
                     <span
-                      className={`block h-full rounded-full bg-white transition-all duration-500 ${
+                      className={`block h-full overflow-hidden rounded-full bg-white transition-all duration-500 ${
                         idx === safeIdx
                           ? "w-full"
                           : idx < safeIdx
@@ -322,23 +335,23 @@ export function NarrativeShowcaseSection({
               </div>
 
               {/* Top Overlay Bar */}
-              <div className="relative z-10 flex items-center justify-between px-5 pt-9 text-white sm:px-8">
-                <div className="flex items-center gap-3 font-mono text-xs">
-                  <span className="tabular-nums opacity-85">
+              <div className="relative z-10 flex items-center justify-between gap-2 px-4 pt-3 text-white sm:px-8 sm:pt-9">
+                <div className="flex min-w-0 items-center gap-2 font-mono text-xs sm:gap-3">
+                  <span className="shrink-0 tabular-nums opacity-85">
                     {String(safeIdx + 1).padStart(2, "0")} /{" "}
                     {String(reelItems.length).padStart(2, "0")}
                   </span>
 
                   <span className="opacity-40">·</span>
 
-                  <span className="max-w-[16rem] truncate sm:max-w-none">
+                  <span className="truncate">
                     {isAr
                       ? current.primaryTypeAr
                       : current.primaryType}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -399,9 +412,9 @@ export function NarrativeShowcaseSection({
               </div>
 
               {/* Bottom Caption & Action */}
-              <div className="absolute inset-x-5 bottom-6 z-10 flex flex-col justify-between gap-4 text-white sm:inset-x-8 sm:bottom-10 sm:flex-row sm:items-end">
+              <div className="relative z-10 mt-auto flex flex-col justify-between gap-3.5 px-4 pt-12 pb-5 text-white sm:absolute sm:inset-x-8 sm:bottom-10 sm:mt-0 sm:flex-row sm:items-end sm:px-0 sm:pt-0 sm:pb-0">
                 <div className="max-w-2xl">
-                  <h3 className="text-xl font-bold tracking-tight sm:text-3xl">
+                  <h3 className="text-lg font-bold tracking-tight sm:text-3xl">
                     {current.id === taswaq?.id
                       ? isAr
                         ? "تسواق (Taswaq) - منصة QuickCart للتوصيل"
@@ -415,7 +428,7 @@ export function NarrativeShowcaseSection({
 
                   <div
                     dir="ltr"
-                    className="mt-2.5 flex flex-wrap gap-2 font-mono text-[11px] text-emerald-300"
+                    className="mt-2.5 flex flex-wrap gap-x-2 gap-y-1 font-mono text-[11px] text-emerald-300"
                   >
                     {current.techStack.slice(0, 4).map((tech, i) => (
                       <span key={tech}>
@@ -429,7 +442,7 @@ export function NarrativeShowcaseSection({
                 <button
                   type="button"
                   onClick={handleOpenProject}
-                  className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-white/25 bg-white/15 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black sm:self-end sm:text-sm"
+                  className="inline-flex min-h-[42px] shrink-0 items-center gap-2 self-start rounded-full border border-white/25 bg-white/15 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white hover:text-black sm:min-h-0 sm:self-end sm:text-sm"
                 >
                   <span>
                     {current.id === "faz-an-showcase"
@@ -448,7 +461,7 @@ export function NarrativeShowcaseSection({
           </div>
 
           {/* Sticky Floating Buddy Chat Seat */}
-          <div className="wrap relative z-20 -mt-6 flex justify-center sm:sticky sm:bottom-5 sm:mt-4">
+          <div className="relative z-20 mt-4 flex justify-center sm:sticky sm:bottom-5">
             <BuddySeat
               variant="chat"
               ar="جميع هذه المنصات تعمل فعلياً في الإنتاج — اختر أي منصة لاستعراض تفاصيلها ومعماريتها."

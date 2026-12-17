@@ -131,7 +131,7 @@ function HeroBuddyDock({ isAr }: { isAr: boolean }) {
                 ? "إعادة تشغيل الشرح الصوتي"
                 : "Replay voice narration"
         }
-        className={`group relative flex w-full items-center gap-4 rounded-2xl border p-4 text-start transition-all duration-300 ${
+        className={`group relative flex w-full items-center gap-3 rounded-2xl border p-3.5 text-start transition-all duration-300 sm:gap-4 sm:p-4 ${
           !voiceEnabled
             ? "border-[var(--accent)]/35 bg-[var(--surface)] shadow-[0_14px_40px_-18px_rgba(4,120,87,0.28)] hover:-translate-y-0.5 hover:border-[var(--accent)]"
             : isSpeaking
@@ -140,7 +140,7 @@ function HeroBuddyDock({ isAr }: { isAr: boolean }) {
         }`}
       >
         {/* Avatar Dock Seat with Inviting Halo Rings when Voice is Idle */}
-        <span className="relative flex h-[74px] w-[74px] shrink-0 items-center justify-center">
+        <span className="relative flex h-[64px] w-[64px] shrink-0 items-center justify-center sm:h-[74px] sm:w-[74px]">
           {!voiceEnabled && (
             <>
               <span
@@ -159,7 +159,11 @@ function HeroBuddyDock({ isAr }: { isAr: boolean }) {
               !voiceEnabled ? "bg-[var(--accent-soft)]" : "bg-transparent"
             }`}
           />
-          <span className="buddy-seat-spot relative z-10 !h-[64px] !w-[64px]" data-buddy-seat="" aria-hidden="true" />
+          <span
+            className="buddy-seat-spot relative z-10 !h-[52px] !w-[52px] sm:!h-[64px] sm:!w-[64px]"
+            data-buddy-seat=""
+            aria-hidden="true"
+          />
         </span>
 
         {/* Interactive Invite / Live Voice Caption */}
@@ -237,7 +241,7 @@ function HeroBuddyDock({ isAr }: { isAr: boolean }) {
               setPreferredVoiceURI(lang, uri);
               speak(caption, lang, { id: "guide", force: true });
             }}
-            className="min-w-0 flex-1 truncate rounded-lg border border-[var(--rule)] bg-[var(--surface)] px-2 py-1 text-[11px] text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+            className="min-h-[38px] min-w-0 flex-1 truncate rounded-lg border border-[var(--rule)] bg-[var(--surface)] px-2 py-1 text-base text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:min-h-0 sm:text-[11px]"
           >
             {availableVoices.map((v) => (
               <option key={v.voiceURI} value={v.voiceURI}>
@@ -259,7 +263,7 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="wrap relative flex min-h-[calc(100svh-1rem)] flex-col justify-between gap-12 pt-24 pb-12 sm:pt-28 sm:pb-16"
+      className="wrap relative flex min-h-[calc(100svh-1rem)] flex-col justify-between gap-8 pt-20 pb-10 sm:gap-12 sm:pt-28 sm:pb-16"
     >
       {/* Subtle Ambient Aura */}
       <div
@@ -349,12 +353,12 @@ export function HeroSection() {
               : "Specializing in Multi-Tenancy isolation, fine-grained RBAC, payment gateways, double-entry ledgers, and ZATCA Phase 2 compliance."}
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-            <MagneticMetalLink href="#contact" className="w-full sm:w-auto">
+            <MagneticMetalLink href="#contact" className="min-h-[44px] w-full sm:w-auto">
               <span>{isAr ? "تواصل معي" : "Contact"}</span>
             </MagneticMetalLink>
             <a
               href="#projects"
-              className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)] sm:justify-start"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)] sm:min-h-0 sm:justify-start"
             >
               <span>{isAr ? "استعرض الأعمال" : "See the work"}</span>
               <span aria-hidden="true">{isAr ? "←" : "→"}</span>
@@ -363,11 +367,11 @@ export function HeroSection() {
         </div>
 
         {/* The Record: Anchored Tabular Ledger */}
-        <dl className="grid min-w-[18.5rem] grid-cols-[1fr_auto] gap-x-10 gap-y-2.5 rounded-2xl border border-[var(--rule)] bg-[var(--wash)]/75 p-5 text-sm tabular-nums shadow-[0_12px_32px_-20px_rgba(0,0,0,0.12)] sm:self-end sm:p-6">
+        <dl className="grid w-full min-w-0 grid-cols-[1fr_auto] gap-x-4 gap-y-2.5 rounded-2xl border border-[var(--rule)] bg-[var(--wash)]/75 p-5 text-sm tabular-nums shadow-[0_12px_32px_-20px_rgba(0,0,0,0.12)] sm:w-auto sm:min-w-[18.5rem] sm:self-end sm:gap-x-10 sm:p-6">
           {PROFILE.stats.map((stat) => (
             <div
               key={stat.labelEn}
-              className="col-span-2 grid grid-cols-[1fr_auto] items-baseline gap-x-10 border-b border-[var(--rule)]/70 pb-2.5 last:border-b-0 last:pb-0"
+              className="col-span-2 grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b border-[var(--rule)]/70 pb-2.5 last:border-b-0 last:pb-0 sm:gap-x-10"
             >
               <dt className="text-[var(--muted)]">{isAr ? stat.labelAr : stat.labelEn}</dt>
               <dd className="text-end font-mono font-bold text-[var(--ink)]">

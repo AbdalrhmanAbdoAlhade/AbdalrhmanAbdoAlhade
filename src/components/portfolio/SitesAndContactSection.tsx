@@ -72,18 +72,18 @@ export function SitesAndContactSection() {
             </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              <div className="inline-flex rounded-xl border border-[var(--rule)] bg-[var(--wash)] p-1">
+              <div className="flex w-full rounded-xl border border-[var(--rule)] bg-[var(--wash)] p-1 sm:inline-flex sm:w-auto">
                 {(
                   [
                     { id: "all", label: isAr ? "الكل" : "All", count: LAUNCHED_SITES.length },
                     {
                       id: "web",
-                      label: isAr ? "مواقع الويب" : "Web",
+                      label: isAr ? "الويب" : "Web",
                       count: LAUNCHED_SITES.filter((s) => !s.isApp).length,
                     },
                     {
                       id: "app",
-                      label: isAr ? "تطبيقات الجوال" : "Apps",
+                      label: isAr ? "التطبيقات" : "Apps",
                       count: LAUNCHED_SITES.filter((s) => s.isApp).length,
                     },
                   ] as const
@@ -95,7 +95,7 @@ export function SitesAndContactSection() {
                       setSiteFilter(tab.id);
                       setShowAllSites(false);
                     }}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`flex-1 rounded-lg px-2.5 py-2 text-[11px] font-semibold transition-colors whitespace-nowrap sm:flex-none sm:px-3 sm:py-1.5 sm:text-xs ${
                       siteFilter === tab.id
                         ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
                         : "text-[var(--muted)] hover:text-[var(--ink)]"
@@ -114,7 +114,7 @@ export function SitesAndContactSection() {
                   value={siteQuery}
                   onChange={(e) => setSiteQuery(e.target.value)}
                   placeholder={isAr ? "ابحث باسم النطاق..." : "Filter domains..."}
-                  className="min-h-[38px] w-full rounded-xl border border-[var(--rule)] bg-[var(--surface)] pe-3 ps-8 text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none sm:w-48"
+                  className="min-h-[42px] w-full rounded-xl border border-[var(--rule)] bg-[var(--surface)] pe-3 ps-8 text-base text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none sm:min-h-[38px] sm:w-48 sm:text-xs"
                 />
               </div>
             </div>
@@ -137,14 +137,14 @@ export function SitesAndContactSection() {
               </button>
             </div>
           ) : (
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {visibleSites.map((site) => (
                 <a
                   key={site.url}
                   href={site.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-4 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+                  className="group flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-4 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--wash)] text-[var(--muted)] transition-colors group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent)]">
@@ -236,8 +236,13 @@ export function SitesAndContactSection() {
                 : "Architecture consulting, Laravel & Go backend engineering, or full-stack SaaS builds from schema to deployment."}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <MagneticMetalLink href={PROFILE.links.whatsapp} target="_blank" rel="noreferrer">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              <MagneticMetalLink
+                href={PROFILE.links.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="min-h-[44px] w-full sm:min-h-0 sm:w-auto"
+              >
                 <MessageSquareCode className="h-4 w-4 text-[var(--accent)]" />
                 <span>{isAr ? "محادثة واتساب مباشرة" : "Direct WhatsApp"}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -247,7 +252,7 @@ export function SitesAndContactSection() {
                 href={PROFILE.links.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] sm:min-h-0"
               >
                 <Linkedin className="h-4 w-4 text-[var(--muted)]" />
                 <span>LinkedIn</span>
@@ -257,7 +262,7 @@ export function SitesAndContactSection() {
                 href={PROFILE.links.github}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] sm:min-h-0"
               >
                 <Github className="h-4 w-4 text-[var(--muted)]" />
                 <span>GitHub</span>
@@ -265,7 +270,7 @@ export function SitesAndContactSection() {
 
               <a
                 href={PROFILE.links.email}
-                className="inline-flex items-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] sm:min-h-0"
               >
                 <Mail className="h-4 w-4 text-[var(--muted)]" />
                 <span>{isAr ? "البريد الإلكتروني" : "Email"}</span>
@@ -282,19 +287,19 @@ export function SitesAndContactSection() {
           </div>
 
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-            <a href="#narrative" className="hover:text-[var(--ink)]">
+            <a href="#narrative" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink)] sm:min-h-0">
               {isAr ? "الهندسة" : "Engineering"}
             </a>
-            <a href="#dial" className="hover:text-[var(--ink)]">
+            <a href="#dial" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink)] sm:min-h-0">
               {isAr ? "القرص" : "Dial"}
             </a>
-            <a href="#projects" className="hover:text-[var(--ink)]">
+            <a href="#projects" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink)] sm:min-h-0">
               {isAr ? "المشاريع" : "Work"}
             </a>
-            <a href="#skills" className="hover:text-[var(--ink)]">
+            <a href="#skills" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink)] sm:min-h-0">
               {isAr ? "المهارات" : "Stack"}
             </a>
-            <a href="#sites" className="hover:text-[var(--ink)]">
+            <a href="#sites" className="inline-flex min-h-[44px] items-center hover:text-[var(--ink)] sm:min-h-0">
               {isAr ? "المواقع" : "Sites"}
             </a>
           </nav>
@@ -313,7 +318,8 @@ export function SitesAndContactSection() {
             window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
           }}
           aria-label={isAr ? "الرجوع للأعلى" : "Back to top"}
-          className="fixed bottom-5 end-5 z-40 grid h-11 w-11 place-items-center rounded-full border border-[var(--rule)] bg-[var(--surface)]/90 text-[var(--ink)] shadow-lg backdrop-blur-md transition-transform hover:-translate-y-0.5 hover:border-[var(--accent)]"
+          style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
+          className="fixed bottom-4 end-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-[var(--rule)] bg-[var(--surface)]/90 text-[var(--ink)] shadow-lg backdrop-blur-md transition-transform hover:-translate-y-0.5 hover:border-[var(--accent)] sm:bottom-5 sm:end-5"
         >
           <ArrowUp className="h-4 w-4" />
         </button>

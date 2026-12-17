@@ -212,7 +212,7 @@ export function EngineeringDepthSection() {
               </p>
             </div>
 
-            <div className="inline-flex rounded-xl border border-[var(--rule)] bg-[var(--surface)] p-1">
+            <div className="no-scrollbar flex w-full overflow-x-auto rounded-xl border border-[var(--rule)] bg-[var(--surface)] p-1 sm:inline-flex sm:w-auto">
               {(
                 [
                   { id: "data", icon: Database, ar: "قواعد البيانات", en: "Databases" },
@@ -227,13 +227,13 @@ export function EngineeringDepthSection() {
                     key={tab.id}
                     type="button"
                     onClick={() => setInfraTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-semibold whitespace-nowrap transition-colors sm:flex-none sm:px-3.5 sm:py-1.5 sm:text-xs ${
                       active
                         ? "bg-[var(--ink)] text-[var(--canvas)]"
                         : "text-[var(--muted)] hover:text-[var(--ink)]"
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span>{isAr ? tab.ar : tab.en}</span>
                   </button>
                 );
@@ -262,7 +262,7 @@ export function EngineeringDepthSection() {
 
         {/* Interactive System Architecture Code Blueprint */}
         <div id="architecture" className="mt-16 grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-          <div>
+          <div className="min-w-0">
             <h3 className="text-xl font-bold tracking-tight text-[var(--ink)] sm:text-2xl">
               {isAr ? "المعمارية التقنية والتصميم الهيكلي" : "System Architecture Blueprints"}
             </h3>
@@ -311,29 +311,29 @@ export function EngineeringDepthSection() {
           </div>
 
           {/* Dual-Theme Terminal / Code Inspector */}
-          <div className="overflow-hidden rounded-2xl border border-[var(--rule)] bg-[#FAF8F3] text-[#181917] shadow-[0_20px_50px_-22px_rgba(24,25,23,0.14)] dark:border-white/10 dark:bg-[#080C12] dark:text-slate-100 dark:shadow-2xl">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--rule)] bg-[#FAF8F3] text-[#181917] shadow-[0_20px_50px_-22px_rgba(24,25,23,0.14)] dark:border-white/10 dark:bg-[#080C12] dark:text-slate-100 dark:shadow-2xl">
             <div
               dir="ltr"
-              className="flex items-center justify-between border-b border-black/[0.07] bg-[#E9E5DC] px-4 py-3 dark:border-white/10 dark:bg-[#0D131D]"
+              className="flex items-center justify-between gap-2 border-b border-black/[0.07] bg-[#E9E5DC] px-3 py-2.5 sm:px-4 sm:py-3 dark:border-white/10 dark:bg-[#0D131D]"
             >
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57] ring-1 ring-black/10" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E] ring-1 ring-black/10" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#28C840] ring-1 ring-black/10" />
                 </div>
-                <div className="flex items-center gap-2 font-mono text-xs text-[#6C6C67] dark:text-slate-400">
-                  <span className="font-semibold text-[#059669] dark:text-emerald-400">
+                <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-[#6C6C67] dark:text-slate-400">
+                  <span className="shrink-0 font-semibold text-[#059669] dark:text-emerald-400">
                     {activePillar.language}
                   </span>
-                  <span>·</span>
-                  <span>{activePillar.tag}</span>
+                  <span className="shrink-0">·</span>
+                  <span className="truncate">{activePillar.tag}</span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-black/10 bg-white/80 px-2.5 py-1 font-mono text-[11px] font-medium text-[#161615] transition-colors hover:border-[#059669] hover:text-[#059669] dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-300"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-black/10 bg-white/80 px-2.5 py-1.5 font-mono text-[11px] font-medium text-[#161615] transition-colors hover:border-[#059669] hover:text-[#059669] sm:min-h-0 sm:py-1 dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-300"
               >
                 {copiedCode ? (
                   <Check className="h-3 w-3 text-[#059669] dark:text-emerald-400" />
@@ -346,7 +346,7 @@ export function EngineeringDepthSection() {
             <pre
               key={activePillar.id}
               dir="ltr"
-              className="animate-fade-soft overflow-x-auto p-5 font-mono text-xs leading-relaxed text-[#1E293B] dark:text-slate-200"
+              className="animate-fade-soft overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-[#1E293B] sm:p-5 sm:text-xs dark:text-slate-200"
             >
               <code>{activePillar.code}</code>
             </pre>
@@ -373,13 +373,13 @@ export function EngineeringDepthSection() {
           <h3 className="text-sm font-semibold text-[var(--ink)]">
             {isAr ? "التكاملات والربط الخارجي في الإنتاج" : "Production Third-Party Integrations"}
           </h3>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {INTEGRATIONS.map((item) => {
               const Icon = INTEGRATION_ICONS[item.icon];
               return (
                 <div
                   key={item.nameEn}
-                  className="flex items-center gap-3.5 rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-4 py-3.5"
+                  className="flex min-w-0 items-center gap-3.5 rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-4 py-3.5"
                 >
                   <Icon className="h-4 w-4 shrink-0 text-[var(--accent)]" />
                   <div className="min-w-0">

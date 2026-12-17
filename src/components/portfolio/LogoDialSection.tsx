@@ -17,6 +17,16 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
   const isAr = lang === "ar";
   const stageOuterRef = useRef<HTMLDivElement>(null);
   const manualOverrideUntilRef = useRef<number>(0);
+  const dialTouchStartXRef = useRef<number | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const dialItems = useMemo(() => {
     const withImages = projects.filter((p) => Boolean(p.image));
@@ -71,7 +81,8 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
   const active = dialItems[activeIndex];
   if (!active) return null;
 
-  const dialRotation = -activeIndex * STEP_DEG;
+  const stepDeg = isMobile ? 8.5 : STEP_DEG;
+  const dialRotation = -activeIndex * stepDeg;
 
   const jumpTo = (idx: number) => {
     const clamped = Math.max(0, Math.min(dialItems.length - 1, idx));
@@ -92,8 +103,10 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
 
   const activeIdKey = String(active.id);
   const currentStage = imgStage[activeIdKey] ?? 0;
-  const activeImgSrc =
-    currentStage === 0 ? active.image : currentStage === 1 ? active.mockupImage : null;
+  const activeSources = [active.image, active.mockupImage].filter(
+    (v): v is string => Boolean(v),
+  );
+  const activeImgSrc = activeSources[currentStage] ?? null;
 
   return (
     <section
@@ -104,7 +117,7 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
     >
       <div className="md:sticky md:top-0 md:flex md:h-[100svh] md:flex-col md:justify-between md:overflow-hidden">
         {/* Top Header + Buddy */}
-        <div className="wrap pt-16 pb-3 sm:pt-20">
+        <div className="wrap pt-12 pb-3 sm:pt-20">
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <div className="flex items-center gap-2 text-sm font-medium text-[var(--ink)]">
               <span className="font-mono text-xs font-bold tabular-nums text-[var(--accent)]">
@@ -190,12 +203,12 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
               </div>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => onOpenProject(active)}
                 data-metal=""
-                className="inline-flex items-center gap-2 rounded-[var(--radius-button)] px-5 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-button)] px-4 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0 sm:min-h-0 sm:px-5"
               >
                 <span>{isAr ? "تفاصيل المشروع" : "Open Case Study"}</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -206,7 +219,7 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
                   href={active.liveLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-button)] border border-[var(--rule)] px-4 py-2.5 text-sm font-medium text-[var(--muted)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[var(--radius-button)] border border-[var(--rule)] px-3.5 py-2.5 text-sm font-medium text-[var(--muted)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] whitespace-nowrap shrink-0 sm:min-h-0 sm:px-4"
                 >
                   <span>{isAr ? "زيارة المنصة" : "Live Site"}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -240,7 +253,20 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
         {/* Bottom Curved Architectural Rotary Dial Arc (isolated LTR coordinate math) */}
         <div
           dir="ltr"
-          className="relative h-36 w-full shrink-0 overflow-hidden border-t border-[var(--rule)] bg-[var(--canvas)] sm:h-40"
+          onTouchStart={(e) => {
+            dialTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (dialTouchStartXRef.current === null) return;
+            const endX = e.changedTouches[0]?.clientX;
+            const startX = dialTouchStartXRef.current;
+            dialTouchStartXRef.current = null;
+            if (typeof endX !== "number") return;
+            const dx = endX - startX;
+            if (Math.abs(dx) < 35) return;
+            jumpTo(dx < 0 ? activeIndex + 1 : activeIndex - 1);
+          }}
+          className="relative mt-4 h-36 w-full shrink-0 overflow-hidden border-t border-[var(--rule)] bg-[var(--canvas)] sm:mt-0 sm:h-40"
         >
           {/* Center Top Needle */}
           <div
@@ -257,11 +283,11 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
           {/* Subtle Left & Right Edge Fades */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-16 bg-gradient-to-r from-[var(--canvas)] to-transparent sm:w-28"
+            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-7 bg-gradient-to-r from-[var(--canvas)] to-transparent sm:w-28"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 bg-gradient-to-l from-[var(--canvas)] to-transparent sm:w-28"
+            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-7 bg-gradient-to-l from-[var(--canvas)] to-transparent sm:w-28"
           />
 
           {/* Static Centering Wrapper (no Tailwind translate conflict) */}
@@ -284,7 +310,7 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
               }}
             >
               {dialItems.map((item, idx) => {
-                const angle = idx * STEP_DEG;
+                const angle = idx * stepDeg;
                 const isCurrent = idx === activeIndex;
                 const shortName = item.title.split(/[-–—(]/)[0].trim();
                 return (
@@ -304,7 +330,7 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
                       type="button"
                       onClick={() => jumpTo(idx)}
                       style={{ transform: "translateX(-50%)" }}
-                      className={`pointer-events-auto flex w-36 cursor-pointer flex-col items-center pt-2 transition-opacity duration-300 ${
+                      className={`pointer-events-auto flex w-28 cursor-pointer flex-col items-center pt-2 transition-opacity duration-300 sm:w-36 ${
                         isCurrent
                           ? "text-[var(--ink)] opacity-100"
                           : "text-[var(--muted)] opacity-55 hover:opacity-95"
@@ -318,7 +344,7 @@ export function LogoDialSection({ projects, onOpenProject }: LogoDialSectionProp
                       <span className="mt-2 font-mono text-[10px] tabular-nums text-[var(--muted)]">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <span className="mt-0.5 max-w-[130px] truncate text-xs font-semibold whitespace-nowrap sm:text-[13px]">
+                      <span className="mt-0.5 max-w-[104px] truncate text-xs font-semibold whitespace-nowrap sm:max-w-[130px] sm:text-[13px]">
                         {shortName}
                       </span>
                     </button>

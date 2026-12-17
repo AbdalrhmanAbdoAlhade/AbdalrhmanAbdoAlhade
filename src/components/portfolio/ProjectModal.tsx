@@ -84,7 +84,8 @@ export function ProjectModal({
   const hasBothImages = Boolean(project.image && project.mockupImage);
   const preferredSrc = viewMode === "mockup" && project.mockupImage ? project.mockupImage : project.image;
   const fallbackSrc = viewMode === "mockup" ? project.image : project.mockupImage;
-  const activeSrc = imgStage === 0 ? preferredSrc : imgStage === 1 ? fallbackSrc : null;
+  const sources = [preferredSrc, fallbackSrc].filter((v): v is string => Boolean(v));
+  const activeSrc = sources[imgStage] ?? null;
 
   const descriptionBlocks = project.description
     .split(/\n{2,}/)
@@ -106,28 +107,29 @@ export function ProjectModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-fade-soft relative flex max-h-[90svh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[var(--rule)] bg-[var(--surface)] shadow-2xl"
+        className="animate-fade-soft relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--rule)] bg-[var(--surface)] shadow-2xl sm:rounded-3xl"
       >
         {/* Top Modal Bar */}
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--rule)] px-5 py-3.5 sm:px-7">
-          <div className="flex items-center gap-2.5 text-xs text-[var(--muted)]">
-            <span>{isAr ? project.primaryTypeAr : project.primaryType}</span>
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--rule)] px-4 py-3 sm:gap-4 sm:px-7 sm:py-3.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-[var(--muted)] sm:gap-2.5">
+            <span className="truncate">{isAr ? project.primaryTypeAr : project.primaryType}</span>
             {project.isFeatured && (
               <>
-                <span aria-hidden="true">·</span>
-                <span className="font-semibold text-[var(--accent)]">
+                <span aria-hidden="true" className="shrink-0">·</span>
+                <span className="shrink-0 font-semibold text-[var(--accent)]">
                   {isAr ? "منصة مميزة" : "Featured"}
                 </span>
               </>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {isVoiceSupported() && (
               <button
                 type="button"
                 onClick={() => toggleSpeak(spokenSummary, isAr ? "ar" : "en", modalSpeechId)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
+                aria-label={isSpeaking ? (isAr ? "إيقاف" : "Stop") : isAr ? "استمع" : "Listen"}
+                className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition-colors sm:w-auto sm:px-3 ${
                   isSpeaking
                     ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
                     : "border-[var(--rule)] text-[var(--ink)] hover:border-[var(--accent)]"
@@ -136,12 +138,12 @@ export function ProjectModal({
                 {isSpeaking ? (
                   <>
                     <Square className="h-3 w-3 fill-current" />
-                    <span>{isAr ? "إيقاف" : "Stop"}</span>
+                    <span className="hidden sm:inline">{isAr ? "إيقاف" : "Stop"}</span>
                   </>
                 ) : (
                   <>
                     <Volume2 className="h-3.5 w-3.5" />
-                    <span>{isAr ? "استمع" : "Listen"}</span>
+                    <span className="hidden sm:inline">{isAr ? "استمع" : "Listen"}</span>
                   </>
                 )}
               </button>
@@ -181,7 +183,7 @@ export function ProjectModal({
         </div>
 
         {/* Scrollable Content */}
-        <div key={project.id} className="animate-fade-soft overflow-y-auto p-5 sm:p-8">
+        <div key={project.id} className="animate-fade-soft overflow-y-auto overscroll-contain p-4 sm:p-8">
           <div className="mat relative rounded-2xl">
             {activeSrc ? (
               <img
@@ -291,14 +293,14 @@ export function ProjectModal({
               })}
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {project.liveLink && (
                 <a
                   href={project.liveLink}
                   target="_blank"
                   rel="noreferrer"
                   data-metal=""
-                  className="inline-flex items-center gap-2 rounded-[var(--radius-button)] px-5 py-2.5 text-sm font-semibold"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-button)] px-5 py-2.5 text-sm font-semibold sm:min-h-0 sm:w-auto"
                 >
                   <span>
                     {project.isGooglePlay
@@ -317,7 +319,7 @@ export function ProjectModal({
                   href={project.githubLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-button)] border border-[var(--rule)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] sm:min-h-0 sm:w-auto"
                 >
                   <Github className="h-4 w-4" />
                   <span>GitHub</span>

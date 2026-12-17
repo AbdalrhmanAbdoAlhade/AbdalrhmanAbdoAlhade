@@ -80,6 +80,13 @@
     scroll-margin-top: 4.5rem;
   }
 
+  button,
+  a,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+
   ::selection {
     background: rgba(16, 185, 129, 0.24);
   }
@@ -89,11 +96,11 @@
 .wrap {
   max-width: 88rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
 }
 
 .moment {
-  padding-block: clamp(4.25rem, 10vh, 7.5rem);
+  padding-block: clamp(3rem, 8vh, 7.5rem);
   position: relative;
 }
 
@@ -275,6 +282,7 @@
   display: flex;
   align-items: center;
   gap: 0.875rem;
+  max-width: 100%;
   --seat: 68px;
 }
 
@@ -300,6 +308,43 @@
 
 html[dir="rtl"] .buddy-seat.is-chat {
   padding: 0.45rem 0.45rem 0.45rem 1rem;
+}
+
+@media (max-width: 639px) {
+  .brackets::before,
+  .brackets::after {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .brackets::before {
+    top: 0.5rem;
+    left: 0.5rem;
+  }
+
+  .brackets::after {
+    bottom: 0.5rem;
+    right: 0.5rem;
+  }
+
+  .buddy-seat {
+    gap: 0.625rem;
+    --seat: 52px;
+  }
+
+  .buddy-seat.is-inline,
+  .buddy-seat.is-chat {
+    --seat: 46px;
+  }
+
+  .buddy-seat.is-chat {
+    border-radius: 1.5rem;
+    padding: 0.45rem 0.75rem 0.45rem 0.45rem;
+  }
+
+  html[dir="rtl"] .buddy-seat.is-chat {
+    padding: 0.45rem 0.45rem 0.45rem 0.75rem;
+  }
 }
 
 .buddy-seat-spot {

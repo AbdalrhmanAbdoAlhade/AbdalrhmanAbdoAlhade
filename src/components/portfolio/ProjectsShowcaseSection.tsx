@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Search } from "lucide-react";
 import { useApp } from "@/src/lib/app-context";
 import type { NormalizedProject } from "@/src/lib/projects";
@@ -27,7 +27,15 @@ function MatProjectCard({
   isAr: boolean;
 }) {
   const [imgStage, setImgStage] = useState(0);
-  const src = imgStage === 0 ? project.image : imgStage === 1 ? project.mockupImage : null;
+
+  useEffect(() => {
+    setImgStage(0);
+  }, [project.id]);
+
+  const sources = [project.image, project.mockupImage].filter(
+    (v): v is string => Boolean(v),
+  );
+  const src = sources[imgStage] ?? null;
 
   return (
     <article
@@ -40,7 +48,7 @@ function MatProjectCard({
           onOpen(project);
         }
       }}
-      className="group flex cursor-pointer flex-col rounded-[var(--radius-media)] transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+      className="group flex min-w-0 cursor-pointer flex-col rounded-[var(--radius-media)] transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
     >
       <div className="mat brackets rounded-[var(--radius-media)]">
         {src ? (
@@ -63,10 +71,10 @@ function MatProjectCard({
 
       <div className="flex flex-1 flex-col pt-4">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="truncate text-base font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+          <h3 className="min-w-0 truncate text-base font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
             {project.title}
           </h3>
-          <span className="font-mono text-xs tabular-nums text-[var(--faint)]">
+          <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--faint)]">
             {String(index + 1).padStart(2, "0")}
           </span>
         </div>
@@ -231,21 +239,21 @@ export function ProjectsShowcaseSection({
           className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4"
         >
           {featuredCarousel.map((p, idx) => (
-            <div key={p.id} className="w-[80vw] max-w-[360px] shrink-0 snap-start sm:w-[340px]">
+            <div key={p.id} className="w-full shrink-0 snap-start sm:w-[340px]">
               <MatProjectCard project={p} index={idx} onOpen={onOpenProject} isAr={isAr} />
             </div>
           ))}
         </div>
 
         {/* Full Searchable Archive */}
-        <div className="mt-20 border-t border-[var(--rule)] pt-14">
+        <div className="mt-16 border-t border-[var(--rule)] pt-12 sm:mt-20 sm:pt-14">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div className="inline-flex w-full rounded-xl border border-[var(--rule)] bg-[var(--wash)] p-1 sm:w-auto">
+            <div className="flex w-full rounded-xl border border-[var(--rule)] bg-[var(--wash)] p-1 sm:inline-flex sm:w-auto">
               {(
                 [
                   { id: "all", label: isAr ? "الكل" : "All", count: counts.all },
-                  { id: "web", label: isAr ? "مواقع الويب" : "Web", count: counts.web },
-                  { id: "mobile", label: isAr ? "تطبيقات الجوال" : "Mobile", count: counts.mobile },
+                  { id: "web", label: isAr ? "الويب" : "Web", count: counts.web },
+                  { id: "mobile", label: isAr ? "الجوال" : "Mobile", count: counts.mobile },
                 ] as const
               ).map((tab) => (
                 <button
@@ -255,7 +263,7 @@ export function ProjectsShowcaseSection({
                     setActiveTab(tab.id);
                     setExpanded(false);
                   }}
-                  className={`flex-1 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors sm:flex-none ${
+                  className={`flex-1 rounded-lg px-2.5 py-2 text-[11px] font-semibold whitespace-nowrap transition-colors sm:flex-none sm:px-4 sm:text-xs ${
                     activeTab === tab.id
                       ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
                       : "text-[var(--muted)] hover:text-[var(--ink)]"
@@ -267,7 +275,7 @@ export function ProjectsShowcaseSection({
               ))}
             </div>
 
-            <div className="flex items-center gap-2.5 md:w-[420px]">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center md:w-[420px]">
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
                 <input
@@ -275,7 +283,7 @@ export function ProjectsShowcaseSection({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={isAr ? "ابحث باسم المشروع أو التقنية..." : "Search projects or stack..."}
-                  className="min-h-[42px] w-full rounded-xl border border-[var(--rule)] bg-[var(--surface)] pe-3 ps-10 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--rule)] bg-[var(--surface)] pe-3 ps-10 text-base text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none sm:min-h-[42px] sm:text-sm"
                 />
               </div>
 
@@ -283,7 +291,7 @@ export function ProjectsShowcaseSection({
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value as SortOption)}
                 aria-label={isAr ? "ترتيب المشاريع" : "Sort projects"}
-                className="min-h-[42px] rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+                className="min-h-[44px] rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-3 text-base font-medium text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:min-h-[42px] sm:text-xs"
               >
                 <option value="newest">{isAr ? "المميزة والأحدث" : "Featured & Newest"}</option>
                 <option value="oldest">{isAr ? "الأقدم أولاً" : "Oldest"}</option>
@@ -316,7 +324,7 @@ export function ProjectsShowcaseSection({
             </div>
           ) : (
             <>
-              <div className="mt-10 grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                 {visibleArchive.map((project, idx) => (
                   <MatProjectCard
                     key={project.id}
@@ -367,7 +375,7 @@ export function ProjectsShowcaseSection({
               href="https://github.com/AbdalrhmanAbdoAlhade?tab=repositories"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)] sm:min-h-0"
             >
               <Github className="h-4 w-4" />
               <span>@AbdalrhmanAbdoAlhade</span>
@@ -375,14 +383,14 @@ export function ProjectsShowcaseSection({
             </a>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {GITHUB_HIGHLIGHTS.map((repo) => (
               <a
                 key={repo.name}
                 href={repo.url}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
+                className="group flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--rule)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
               >
                 <div>
                   <div dir="ltr" className="flex items-center justify-between gap-2">

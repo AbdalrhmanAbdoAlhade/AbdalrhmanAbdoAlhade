@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useInView } from "motion/react";
 import { Square, Volume2 } from "lucide-react";
 import { useApp } from "@/src/lib/app-context";
@@ -159,6 +159,7 @@ export function BuddyGuide() {
   const langRef = useRef(lang);
   langRef.current = lang;
   const wrapRef = useRef<HTMLDivElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const lookRef = useRef<SVGGElement>(null);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -169,14 +170,10 @@ export function BuddyGuide() {
   const voiceEnabled = useVoiceEnabled();
   const voiceNotice = useVoiceNotice();
   const [bubble, setBubble] = useState<string | null>(null);
-  const [bubbleAlignRight, setBubbleAlignRight] = useState(false);
+  const [bubbleShift, setBubbleShift] = useState(0);
   const [wiggle, setWiggle] = useState(false);
 
   const showBubble = useCallback((text: string, durationMs?: number) => {
-    if (wrapRef.current) {
-      const r = wrapRef.current.getBoundingClientRect();
-      setBubbleAlignRight(r.left + r.width / 2 > window.innerWidth / 2);
-    }
     setBubble(text);
     if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
     bubbleTimer.current = setTimeout(
@@ -184,6 +181,23 @@ export function BuddyGuide() {
       durationMs ?? Math.max(4200, text.length * 78),
     );
   }, []);
+
+  useLayoutEffect(() => {
+    if (!bubble || !wrapRef.current || !bubbleRef.current) {
+      setBubbleShift(0);
+      return;
+    }
+    const wr = wrapRef.current.getBoundingClientRect();
+    const br = bubbleRef.current.getBoundingClientRect();
+    const halfW = br.width / 2;
+    const centerX = wr.left + wr.width / 2;
+    const margin = 12;
+    const minCenter = margin + halfW;
+    const maxCenter = window.innerWidth - margin - halfW;
+    const clampedCenter =
+      minCenter <= maxCenter ? clamp(centerX, minCenter, maxCenter) : window.innerWidth / 2;
+    setBubbleShift(Math.round(clampedCenter - centerX));
+  }, [bubble]);
 
   const say = useCallback(
     (text: string, force: boolean) => {
@@ -344,10 +358,10 @@ export function BuddyGuide() {
     >
       {bubble && (
         <div
+          ref={bubbleRef}
           role="status"
-          className={`pointer-events-none absolute bottom-full mb-3 w-max max-w-[min(250px,calc(100vw-2.5rem))] rounded-2xl border border-[var(--rule)] bg-[var(--surface)]/95 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[var(--ink)] shadow-xl backdrop-blur-md ${
-            bubbleAlignRight ? "right-0" : "left-0"
-          }`}
+          style={{ transform: `translateX(calc(-50% + ${bubbleShift}px))` }}
+          className="pointer-events-none absolute bottom-full left-1/2 mb-3 w-max max-w-[min(250px,calc(100vw-1.5rem))] rounded-2xl border border-[var(--rule)] bg-[var(--surface)]/95 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[var(--ink)] shadow-xl backdrop-blur-md"
         >
           <div className="flex items-center gap-2">
             {speaking && voiceEnabled && (
@@ -463,7 +477,7 @@ export function BuddySeat({
   return (
     <div ref={ref} className={`buddy-seat ${variantClass} ${className}`}>
       <span className="buddy-seat-spot" data-buddy-seat="" aria-hidden="true" />
-      <p className="buddy-say text-[13px] sm:text-sm">
+      <p className="buddy-say min-w-0 flex-1 text-[13px] sm:text-sm">
         {words.map((word, idx) => (
           <span
             key={idx}
