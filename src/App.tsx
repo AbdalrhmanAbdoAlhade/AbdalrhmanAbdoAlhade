@@ -1,68 +1,425 @@
-import { useEffect, useState } from "react";
-import { AppProvider } from "@/src/lib/app-context";
-import { fetchLiveProjects, SNAPSHOT_PROJECTS, type NormalizedProject } from "@/src/lib/projects";
-import { FloatingHeader } from "@/src/components/motion/FloatingHeader";
-import { BuddyGuide } from "@/src/components/motion/BuddySystem";
-import { HeroSection } from "@/src/components/portfolio/HeroSection";
-import { NarrativeShowcaseSection } from "@/src/components/portfolio/NarrativeShowcaseSection";
-import { LogoDialSection } from "@/src/components/portfolio/LogoDialSection";
-import { ProjectsShowcaseSection } from "@/src/components/portfolio/ProjectsShowcaseSection";
-import { EngineeringDepthSection } from "@/src/components/portfolio/EngineeringDepthSection";
-import { SitesAndContactSection } from "@/src/components/portfolio/SitesAndContactSection";
-import { ProjectModal } from "@/src/components/portfolio/ProjectModal";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChapterIndex, Navbar } from './components/Navbar';
+import { WorkSlide } from './components/WorkSlide';
+import { CraftSlide } from './components/CraftSlide';
+import { AboutSlide } from './components/AboutSlide';
+import { ProcessSlide } from './components/ProcessSlide';
+import { DialogueFooterSlide } from './components/DialogueFooterSlide';
+import { ArchiveOverlay } from './components/ArchiveOverlay';
+import { ContactModal, ProjectModal } from './components/PortfolioModals';
+import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import {
+  FALLBACK_PROJECTS,
+  fetchPortfolioProjects,
+  Language,
+  ProjectItem,
+} from './data/portfolioData';
 
-function PortfolioShell() {
-  const [projects, setProjects] = useState<NormalizedProject[]>(SNAPSHOT_PROJECTS);
-  const [loadingProjects, setLoadingProjects] = useState<boolean>(false);
-  const [selectedProject, setSelectedProject] = useState<NormalizedProject | null>(null);
+const CHAPTER_IDS: Array<{ index: ChapterIndex; labelEn: string; labelAr: string }> = [
+  { index: 0, labelEn: 'Work', labelAr: 'الأعمال' },
+  { index: 1, labelEn: 'Craft', labelAr: 'المهارات' },
+  { index: 2, labelEn: 'About', labelAr: 'عني' },
+  { index: 3, labelEn: 'Process', labelAr: 'المنهجية' },
+  { index: 4, labelEn: 'Contact', labelAr: 'تواصل' },
+];
+
+const LANG_STORAGE_KEY = 'aa_portfolio_lang_v2';
+
+function getInitialLanguage(): Language {
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'ar') return saved;
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+  return 'en';
+}
+
+function canScrollInsideContainer(target: EventTarget | null, deltaY: number): boolean {
+  let el = target instanceof HTMLElement ? target : null;
+  while (el && el !== document.body && el !== document.documentElement) {
+    const isMarked = el.dataset.scrollContainer === 'true';
+    const style = window.getComputedStyle(el);
+    const overflowY = style.overflowY;
+    const isScrollable = (overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 2;
+
+    if (isScrollable) {
+      if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 2) {
+        return true;
+      }
+      if (deltaY < 0 && el.scrollTop > 2) {
+        return true;
+      }
+      if (isMarked) {
+        return el.scrollTop > 0 && el.scrollTop + el.clientHeight < el.scrollHeight;
+      }
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Language>(getInitialLanguage);
+  const [activeChapter, setActiveChapter] = useState<ChapterIndex>(0);
+  const [direction, setDirection] = useState<'next' | 'prev'>('next');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [projects, setProjects] = useState<ProjectItem[]>(FALLBACK_PROJECTS);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [contactSubject, setContactSubject] = useState('');
+  const [contactPresetScope, setContactPresetScope] = useState<string[]>([]);
+
+  const wheelLockRef = useRef(false);
+  const wheelAccumRef = useRef(0);
+  const wheelResetTimerRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; inCarousel: boolean; target: EventTarget | null } | null>(null);
+
+  const isLightTheme = activeChapter === 2 || activeChapter === 4;
+  const anyOverlayOpen = menuOpen || archiveOpen || Boolean(selectedProject) || contactModalOpen;
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [lang]);
 
   useEffect(() => {
     let active = true;
-    setLoadingProjects(true);
-    fetchLiveProjects()
-      .then((live) => {
-        if (active && live.length > 0) setProjects(live);
-      })
-      .finally(() => {
-        if (active) setLoadingProjects(false);
-      });
+    fetchPortfolioProjects().then(({ projects: loaded }) => {
+      if (!active) return;
+      setProjects(loaded);
+    });
     return () => {
       active = false;
     };
   }, []);
 
-  return (
-    <div className="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]">
-      <FloatingHeader />
-      <BuddyGuide />
+  const selectChapter = useCallback(
+    (idx: ChapterIndex) => {
+      setActiveChapter((prev) => {
+        if (prev === idx) return prev;
+        setDirection(idx > prev ? 'next' : 'prev');
+        return idx;
+      });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    []
+  );
 
-      <main>
-        <HeroSection />
-        <NarrativeShowcaseSection projects={projects} onOpenProject={setSelectedProject} />
-        <LogoDialSection projects={projects} onOpenProject={setSelectedProject} />
-        <ProjectsShowcaseSection
-          projects={projects}
-          loading={loadingProjects}
-          onOpenProject={setSelectedProject}
-        />
-        <EngineeringDepthSection />
-        <SitesAndContactSection />
+  const stepChapter = useCallback((delta: 1 | -1) => {
+    if (wheelLockRef.current) return false;
+    let changed = false;
+    setActiveChapter((prev) => {
+      const next = Math.max(0, Math.min(4, prev + delta)) as ChapterIndex;
+      if (next !== prev) {
+        setDirection(delta > 0 ? 'next' : 'prev');
+        changed = true;
+        return next;
+      }
+      return prev;
+    });
+
+    if (changed) {
+      wheelLockRef.current = true;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      window.setTimeout(() => {
+        wheelLockRef.current = false;
+        wheelAccumRef.current = 0;
+      }, 640);
+    }
+    return changed;
+  }, []);
+
+  // Wheel & touch swipe chapter transitions respecting internal page/container scroll
+  useEffect(() => {
+    if (anyOverlayOpen) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      // Ignore predominantly horizontal wheel gestures (used by carousel scrubbing)
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (Math.abs(e.deltaY) < 4) return;
+
+      // Let inner scrollable containers (like code viewer) scroll naturally
+      if (canScrollInsideContainer(e.target, e.deltaY)) {
+        wheelAccumRef.current = 0;
+        return;
+      }
+
+      // Let full-page vertical content (like DialogueFooterSlide or shorter laptop viewports) scroll to edges first
+      const scrollTop = window.scrollY;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (maxScroll > 12) {
+        if (e.deltaY > 0 && scrollTop < maxScroll - 8) {
+          wheelAccumRef.current = 0;
+          return;
+        }
+        if (e.deltaY < 0 && scrollTop > 8) {
+          wheelAccumRef.current = 0;
+          return;
+        }
+      }
+
+      if (wheelLockRef.current) {
+        e.preventDefault();
+        return;
+      }
+
+      wheelAccumRef.current += e.deltaY;
+      if (wheelResetTimerRef.current) {
+        window.clearTimeout(wheelResetTimerRef.current);
+      }
+      wheelResetTimerRef.current = window.setTimeout(() => {
+        wheelAccumRef.current = 0;
+      }, 220);
+
+      const threshold = 48;
+      if (Math.abs(wheelAccumRef.current) >= threshold) {
+        const dir: 1 | -1 = wheelAccumRef.current > 0 ? 1 : -1;
+        wheelAccumRef.current = 0;
+        const moved = stepChapter(dir);
+        if (moved) {
+          e.preventDefault();
+        }
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const target = e.target as HTMLElement | null;
+      const inCarousel = Boolean(target?.closest('[data-carousel-interactive="true"]'));
+      touchStartRef.current = { x: t.clientX, y: t.clientY, inCarousel, target: e.target };
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || e.changedTouches.length !== 1) return;
+
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      // Horizontal swipe inside the Work carousel should stay inside carousel
+      if (start.inCarousel && absX > absY * 0.85) return;
+
+      const scrollTop = window.scrollY;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+      // Strong vertical swipe moves between chapters when at top/bottom edge
+      if (absY >= 64 && absY > absX * 1.35) {
+        if (canScrollInsideContainer(start.target, -dy)) return;
+        const scrollingDown = dy < 0;
+        if (maxScroll > 12) {
+          if (scrollingDown && scrollTop < maxScroll - 10) return;
+          if (!scrollingDown && scrollTop > 10) return;
+        }
+        stepChapter(scrollingDown ? 1 : -1);
+        return;
+      }
+
+      // Optional horizontal swipe outside carousel advances/retreats chapters (RTL-aware)
+      if (!start.inCarousel && absX >= 84 && absX > absY * 1.6) {
+        const swipeNext = lang === 'ar' ? dx > 0 : dx < 0;
+        stepChapter(swipeNext ? 1 : -1);
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+      if (wheelResetTimerRef.current) {
+        window.clearTimeout(wheelResetTimerRef.current);
+      }
+    };
+  }, [anyOverlayOpen, lang, stepChapter]);
+
+  // Keyboard chapter navigation when overlays are closed
+  useEffect(() => {
+    if (anyOverlayOpen) return;
+
+    const handleKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && /INPUT|TEXTAREA|SELECT/.test(target.tagName)) return;
+
+      if (e.key === 'PageDown' || e.key === 'ArrowDown') {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        if (e.key === 'ArrowDown' && maxScroll > 12 && window.scrollY < maxScroll - 10) return;
+        stepChapter(1);
+      } else if (e.key === 'PageUp' || e.key === 'ArrowUp') {
+        if (e.key === 'ArrowUp' && window.scrollY > 10) return;
+        stepChapter(-1);
+      } else if (e.key === 'ArrowRight') {
+        stepChapter(lang === 'ar' ? -1 : 1);
+      } else if (e.key === 'ArrowLeft') {
+        stepChapter(lang === 'ar' ? 1 : -1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [anyOverlayOpen, lang, stepChapter]);
+
+  const handleOpenContact = (subject = '', scopes: string[] = []) => {
+    setContactSubject(subject);
+    setContactPresetScope(scopes);
+    setContactModalOpen(true);
+  };
+
+  const handleDiscussProject = (project: ProjectItem) => {
+    const inferredScopes: string[] = [];
+    const blob = `${project.title} ${project.summary} ${project.stack.join(' ')}`.toLowerCase();
+    if (/saas|erp|multi-tenant/.test(blob)) inferredScopes.push('saas');
+    if (/zatca|edfapay|payment|mada/.test(blob)) inferredScopes.push('zatca');
+    if (/api|laravel|go|backend|sanctum/.test(blob)) inferredScopes.push('api');
+    if (project.platformType === 'mobile' || project.platformType === 'both') {
+      inferredScopes.push('mobile');
+    }
+    if (inferredScopes.length === 0) inferredScopes.push('fullstack');
+
+    setSelectedProject(null);
+    handleOpenContact(project.title, inferredScopes);
+  };
+
+  const transitionClass = direction === 'next' ? 'chapter-enter-next' : 'chapter-enter-prev';
+
+  return (
+    <div className="relative min-h-screen w-full bg-[#0A0A0B] text-[#F7F5F0] overflow-x-hidden">
+      {/* Subtle organic paper/film grain */}
+      <div className="grain-overlay" aria-hidden="true" />
+
+      <Navbar
+        lang={lang}
+        activeChapter={activeChapter}
+        isLightTheme={isLightTheme}
+        menuOpen={menuOpen}
+        onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
+        onToggleMenu={() => setMenuOpen((prev) => !prev)}
+        onSelectChapter={selectChapter}
+        onOpenArchive={() => setArchiveOpen(true)}
+        onOpenContact={() => handleOpenContact('', [])}
+      />
+
+      {/* Active Editorial Chapter with directional transition */}
+      <main className="w-full min-h-screen overflow-hidden">
+        <div key={activeChapter} className={`w-full min-h-screen ${transitionClass}`}>
+          {activeChapter === 0 && (
+            <WorkSlide
+              lang={lang}
+              projects={projects}
+              onSelectProject={setSelectedProject}
+              onOpenArchive={() => setArchiveOpen(true)}
+              onNextChapter={() => selectChapter(1)}
+            />
+          )}
+
+          {activeChapter === 1 && (
+            <CraftSlide
+              lang={lang}
+              onOpenArchive={() => setArchiveOpen(true)}
+            />
+          )}
+
+          {activeChapter === 2 && (
+            <AboutSlide
+              lang={lang}
+              onOpenContact={() => handleOpenContact('', [])}
+              onOpenArchive={() => setArchiveOpen(true)}
+            />
+          )}
+
+          {activeChapter === 3 && <ProcessSlide lang={lang} />}
+
+          {activeChapter === 4 && (
+            <DialogueFooterSlide
+              lang={lang}
+              onOpenContact={() => handleOpenContact('', [])}
+              onOpenArchive={() => setArchiveOpen(true)}
+              onBackToTop={() => selectChapter(0)}
+            />
+          )}
+        </div>
       </main>
+
+      {/* Subtle Vertical Chapter Progress Rail (desktop only) */}
+      <aside
+        aria-label={lang === 'ar' ? 'مؤشر الفصول' : 'Chapter progress'}
+        className="hidden lg:flex fixed end-6 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-2.5"
+      >
+        {CHAPTER_IDS.map((ch) => {
+          const active = activeChapter === ch.index;
+          return (
+            <button
+              key={ch.index}
+              type="button"
+              onClick={() => selectChapter(ch.index)}
+              aria-label={lang === 'ar' ? ch.labelAr : ch.labelEn}
+              title={lang === 'ar' ? ch.labelAr : ch.labelEn}
+              className="group flex items-center gap-2 py-1 cursor-pointer"
+            >
+              <span
+                className={`text-[10px] font-mono tracking-[0.08em] opacity-0 group-hover:opacity-100 transition-opacity ${
+                  isLightTheme ? 'text-[#5B5954]' : 'text-[#9E9C96]'
+                }`}
+              >
+                0{ch.index + 1}
+              </span>
+              <span
+                className={`block h-[2px] rounded-full transition-all duration-300 ${
+                  active
+                    ? 'w-7 bg-[#D63A2E]'
+                    : isLightTheme
+                    ? 'w-3 bg-[#141416]/25 group-hover:w-5 group-hover:bg-[#141416]/60'
+                    : 'w-3 bg-[#F7F5F0]/25 group-hover:w-5 group-hover:bg-[#F7F5F0]/60'
+                }`}
+              />
+            </button>
+          );
+        })}
+      </aside>
+
+      <ArchiveOverlay
+        open={archiveOpen}
+        lang={lang}
+        projects={projects}
+        onClose={() => setArchiveOpen(false)}
+        onSelectProject={setSelectedProject}
+      />
 
       <ProjectModal
         project={selectedProject}
-        allProjects={projects}
+        lang={lang}
         onClose={() => setSelectedProject(null)}
-        onSelectProject={setSelectedProject}
+        onDiscussProject={handleDiscussProject}
+      />
+
+      <ContactModal
+        open={contactModalOpen}
+        lang={lang}
+        initialSubject={contactSubject}
+        initialScopes={contactPresetScope}
+        onClose={() => setContactModalOpen(false)}
+      />
+
+      <FloatingWhatsApp
+        lang={lang}
+        isLightTheme={isLightTheme}
+        hidden={anyOverlayOpen}
       />
     </div>
-  );
-}
-
-export default function App() {
-  return (
-    <AppProvider>
-      <PortfolioShell />
-    </AppProvider>
   );
 }
