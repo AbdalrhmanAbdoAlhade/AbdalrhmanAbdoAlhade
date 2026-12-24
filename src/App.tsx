@@ -8,6 +8,7 @@ import { DialogueFooterSlide } from './components/DialogueFooterSlide';
 import { ArchiveOverlay } from './components/ArchiveOverlay';
 import { ContactModal, ProjectModal } from './components/PortfolioModals';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { CvModal } from './components/CvModal';
 import {
   FALLBACK_PROJECTS,
   fetchPortfolioProjects,
@@ -15,13 +16,21 @@ import {
   ProjectItem,
 } from './data/portfolioData';
 
-const CHAPTER_IDS: Array<{ index: ChapterIndex; labelEn: string; labelAr: string }> = [
-  { index: 0, labelEn: 'Work', labelAr: 'الأعمال' },
-  { index: 1, labelEn: 'Craft', labelAr: 'المهارات' },
-  { index: 2, labelEn: 'About', labelAr: 'عني' },
-  { index: 3, labelEn: 'Process', labelAr: 'المنهجية' },
-  { index: 4, labelEn: 'Contact', labelAr: 'تواصل' },
+const CHAPTER_IDS: Array<{ index: ChapterIndex; slug: string; labelEn: string; labelAr: string }> = [
+  { index: 0, slug: 'work', labelEn: 'Work', labelAr: 'الأعمال' },
+  { index: 1, slug: 'craft', labelEn: 'Craft', labelAr: 'المهارات' },
+  { index: 2, slug: 'about', labelEn: 'About', labelAr: 'عني' },
+  { index: 3, slug: 'process', labelEn: 'Process', labelAr: 'المنهجية' },
+  { index: 4, slug: 'contact', labelEn: 'Contact', labelAr: 'تواصل' },
 ];
+
+const SLUG_TO_CHAPTER: Record<string, ChapterIndex> = {
+  work: 0,
+  craft: 1,
+  about: 2,
+  process: 3,
+  contact: 4,
+};
 
 const LANG_STORAGE_KEY = 'aa_portfolio_lang_v2';
 
@@ -65,19 +74,52 @@ export default function App() {
   const [direction, setDirection] = useState<'next' | 'prev'>('next');
   const [menuOpen, setMenuOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [cvOpen, setCvOpen] = useState(false);
   const [projects, setProjects] = useState<ProjectItem[]>(FALLBACK_PROJECTS);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [pendingProjectId, setPendingProjectId] = useState<string | null>(null);
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [contactSubject, setContactSubject] = useState('');
   const [contactPresetScope, setContactPresetScope] = useState<string[]>([]);
+  const [mobileJumpOpen, setMobileJumpOpen] = useState(false);
 
   const wheelLockRef = useRef(false);
   const wheelAccumRef = useRef(0);
   const wheelResetTimerRef = useRef<number | null>(null);
-  const touchStartRef = useRef<{ x: number; y: number; inCarousel: boolean; target: EventTarget | null } | null>(null);
+  const touchStartRef = useRef<{
+    x: number;
+    y: number;
+    inCarousel: boolean;
+    target: EventTarget | null;
+    startScrollTop: number;
+    startMaxScroll: number;
+    time: number;
+  } | null>(null);
+  const hashReadyRef = useRef(false);
 
   const isLightTheme = activeChapter === 2 || activeChapter === 4;
-  const anyOverlayOpen = menuOpen || archiveOpen || Boolean(selectedProject) || contactModalOpen;
+  const anyOverlayOpen =
+    menuOpen || archiveOpen || cvOpen || Boolean(selectedProject) || contactModalOpen;
+
+  // Dynamic canonical URL and og:url for SPA SEO
+  useEffect(() => {
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = baseUrl;
+
+    let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.content = baseUrl;
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -100,41 +142,119 @@ export default function App() {
     };
   }, []);
 
+  // Read shareable URL hash on mount and browser back/forward
+  useEffect(() => {
+    const applyHash = () => {
+      const raw = window.location.hash.replace(/^#/, '').trim();
+      if (!raw) return;
+
+      if (raw === 'archive') {
+        setArchiveOpen(true);
+        setCvOpen(false);
+        setSelectedProject(null);
+        return;
+      }
+
+      if (raw === 'cv') {
+        setCvOpen(true);
+        setArchiveOpen(false);
+        setSelectedProject(null);
+        return;
+      }
+
+      if (raw.startsWith('project/')) {
+        const projId = decodeURIComponent(raw.slice('project/'.length));
+        setPendingProjectId(projId);
+        return;
+      }
+
+      if (raw in SLUG_TO_CHAPTER) {
+        const idx = SLUG_TO_CHAPTER[raw];
+        setArchiveOpen(false);
+        setCvOpen(false);
+        setSelectedProject(null);
+        setActiveChapter(idx);
+      }
+    };
+
+    applyHash();
+    hashReadyRef.current = true;
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, []);
+
+  // Open deep-linked project once project list is available
+  useEffect(() => {
+    if (!pendingProjectId || projects.length === 0) return;
+    const match = projects.find((p) => p.id === pendingProjectId);
+    if (match) {
+      setSelectedProject(match);
+      setPendingProjectId(null);
+    }
+  }, [pendingProjectId, projects]);
+
+  // Keep URL hash synced with current chapter or open modal/drawer
+  useEffect(() => {
+    if (!hashReadyRef.current || pendingProjectId) return;
+    let nextHash = `#${CHAPTER_IDS[activeChapter].slug}`;
+    if (selectedProject) {
+      nextHash = `#project/${encodeURIComponent(selectedProject.id)}`;
+    } else if (cvOpen) {
+      nextHash = '#cv';
+    } else if (archiveOpen) {
+      nextHash = '#archive';
+    }
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', nextHash);
+    }
+  }, [activeChapter, selectedProject, cvOpen, archiveOpen, pendingProjectId]);
+
+  const resetPageScroll = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
   const selectChapter = useCallback(
     (idx: ChapterIndex) => {
+      setMobileJumpOpen(false);
       setActiveChapter((prev) => {
         if (prev === idx) return prev;
         setDirection(idx > prev ? 'next' : 'prev');
         return idx;
       });
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      resetPageScroll();
     },
-    []
+    [resetPageScroll]
   );
 
-  const stepChapter = useCallback((delta: 1 | -1) => {
-    if (wheelLockRef.current) return false;
-    let changed = false;
-    setActiveChapter((prev) => {
-      const next = Math.max(0, Math.min(4, prev + delta)) as ChapterIndex;
-      if (next !== prev) {
-        setDirection(delta > 0 ? 'next' : 'prev');
-        changed = true;
-        return next;
-      }
-      return prev;
-    });
+  const stepChapter = useCallback(
+    (delta: 1 | -1) => {
+      if (wheelLockRef.current) return false;
+      let changed = false;
+      setMobileJumpOpen(false);
+      setActiveChapter((prev) => {
+        const next = Math.max(0, Math.min(4, prev + delta)) as ChapterIndex;
+        if (next !== prev) {
+          setDirection(delta > 0 ? 'next' : 'prev');
+          changed = true;
+          return next;
+        }
+        return prev;
+      });
 
-    if (changed) {
-      wheelLockRef.current = true;
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      window.setTimeout(() => {
-        wheelLockRef.current = false;
-        wheelAccumRef.current = 0;
-      }, 640);
-    }
-    return changed;
-  }, []);
+      if (changed) {
+        wheelLockRef.current = true;
+        resetPageScroll();
+        window.setTimeout(() => {
+          wheelLockRef.current = false;
+          wheelAccumRef.current = 0;
+        }, 520);
+      }
+      return changed;
+    },
+    [resetPageScroll]
+  );
 
   // Wheel & touch swipe chapter transitions respecting internal page/container scroll
   useEffect(() => {
@@ -190,47 +310,79 @@ export default function App() {
       }
     };
 
+    const getViewportH = () => window.visualViewport?.height || window.innerHeight;
+
     const handleTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
       const target = e.target as HTMLElement | null;
       const inCarousel = Boolean(target?.closest('[data-carousel-interactive="true"]'));
-      touchStartRef.current = { x: t.clientX, y: t.clientY, inCarousel, target: e.target };
+      const startScrollTop = window.scrollY;
+      const startMaxScroll = Math.max(0, document.documentElement.scrollHeight - getViewportH());
+      touchStartRef.current = {
+        x: t.clientX,
+        y: t.clientY,
+        inCarousel,
+        target: e.target,
+        startScrollTop,
+        startMaxScroll,
+        time: Date.now(),
+      };
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
       const start = touchStartRef.current;
       touchStartRef.current = null;
       if (!start || e.changedTouches.length !== 1) return;
+      if (wheelLockRef.current) return;
 
       const t = e.changedTouches[0];
       const dx = t.clientX - start.x;
       const dy = t.clientY - start.y;
       const absX = Math.abs(dx);
       const absY = Math.abs(dy);
+      const elapsed = Math.max(1, Date.now() - start.time);
+
+      // Ignore very slow drags or tiny taps
+      if (elapsed > 1200) return;
+
+      // Ignore swipes starting inside the interactive mobile chapter jump menu or buttons
+      const targetEl = start.target instanceof HTMLElement ? start.target : null;
+      if (targetEl?.closest('[data-mobile-nav="true"]')) return;
 
       // Horizontal swipe inside the Work carousel should stay inside carousel
-      if (start.inCarousel && absX > absY * 0.85) return;
+      if (start.inCarousel && absX > absY * 0.7) return;
 
       const scrollTop = window.scrollY;
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - getViewportH());
+      const isPageScrollable = maxScroll > 40 && start.startMaxScroll > 40;
 
-      // Strong vertical swipe moves between chapters when at top/bottom edge
-      if (absY >= 64 && absY > absX * 1.35) {
-        if (canScrollInsideContainer(start.target, -dy)) return;
-        const scrollingDown = dy < 0;
-        if (maxScroll > 12) {
-          if (scrollingDown && scrollTop < maxScroll - 10) return;
-          if (!scrollingDown && scrollTop > 10) return;
-        }
-        stepChapter(scrollingDown ? 1 : -1);
+      // Horizontal swipe outside carousel smoothly advances/retreats chapters (RTL-aware)
+      if (!start.inCarousel && absX >= 64 && absX > absY * 1.35) {
+        const swipeNext = lang === 'ar' ? dx > 0 : dx < 0;
+        stepChapter(swipeNext ? 1 : -1);
         return;
       }
 
-      // Optional horizontal swipe outside carousel advances/retreats chapters (RTL-aware)
-      if (!start.inCarousel && absX >= 84 && absX > absY * 1.6) {
-        const swipeNext = lang === 'ar' ? dx > 0 : dx < 0;
-        stepChapter(swipeNext ? 1 : -1);
+      // Vertical swipe moves between chapters when chapter fits viewport or user swipes at edge
+      if (absY >= (isPageScrollable ? 72 : 56) && absY > absX * 1.25) {
+        if (canScrollInsideContainer(start.target, -dy)) return;
+        const scrollingDown = dy < 0;
+
+        if (isPageScrollable) {
+          const edgeTol = 48;
+          if (scrollingDown) {
+            const startedAtBottom = start.startScrollTop >= start.startMaxScroll - edgeTol;
+            const endedAtBottom = scrollTop >= maxScroll - edgeTol;
+            if (!startedAtBottom || !endedAtBottom) return;
+          } else {
+            const startedAtTop = start.startScrollTop <= edgeTol;
+            const endedAtTop = scrollTop <= edgeTol;
+            if (!startedAtTop || !endedAtTop) return;
+          }
+        }
+
+        stepChapter(scrollingDown ? 1 : -1);
       }
     };
 
@@ -315,8 +467,8 @@ export default function App() {
       />
 
       {/* Active Editorial Chapter with directional transition */}
-      <main className="w-full min-h-screen overflow-hidden">
-        <div key={activeChapter} className={`w-full min-h-screen ${transitionClass}`}>
+      <main className="w-full min-h-[100svh] overflow-x-clip">
+        <div key={activeChapter} className={`w-full min-h-[100svh] ${transitionClass}`}>
           {activeChapter === 0 && (
             <WorkSlide
               lang={lang}
@@ -331,6 +483,8 @@ export default function App() {
             <CraftSlide
               lang={lang}
               onOpenArchive={() => setArchiveOpen(true)}
+              onPrevChapter={() => selectChapter(0)}
+              onNextChapter={() => selectChapter(2)}
             />
           )}
 
@@ -339,16 +493,26 @@ export default function App() {
               lang={lang}
               onOpenContact={() => handleOpenContact('', [])}
               onOpenArchive={() => setArchiveOpen(true)}
+              onOpenCv={() => setCvOpen(true)}
+              onPrevChapter={() => selectChapter(1)}
+              onNextChapter={() => selectChapter(3)}
             />
           )}
 
-          {activeChapter === 3 && <ProcessSlide lang={lang} />}
+          {activeChapter === 3 && (
+            <ProcessSlide
+              lang={lang}
+              onPrevChapter={() => selectChapter(2)}
+              onNextChapter={() => selectChapter(4)}
+            />
+          )}
 
           {activeChapter === 4 && (
             <DialogueFooterSlide
               lang={lang}
               onOpenContact={() => handleOpenContact('', [])}
               onOpenArchive={() => setArchiveOpen(true)}
+              onOpenCv={() => setCvOpen(true)}
               onBackToTop={() => selectChapter(0)}
             />
           )}
@@ -403,8 +567,31 @@ export default function App() {
       <ProjectModal
         project={selectedProject}
         lang={lang}
+        currentIndex={
+          selectedProject ? projects.findIndex((p) => p.id === selectedProject.id) : undefined
+        }
+        totalCount={projects.length}
+        onPrev={() => {
+          if (!selectedProject || projects.length === 0) return;
+          const idx = projects.findIndex((p) => p.id === selectedProject.id);
+          const prevIdx = (idx - 1 + projects.length) % projects.length;
+          setSelectedProject(projects[prevIdx]);
+        }}
+        onNext={() => {
+          if (!selectedProject || projects.length === 0) return;
+          const idx = projects.findIndex((p) => p.id === selectedProject.id);
+          const nextIdx = (idx + 1) % projects.length;
+          setSelectedProject(projects[nextIdx]);
+        }}
         onClose={() => setSelectedProject(null)}
         onDiscussProject={handleDiscussProject}
+      />
+
+      <CvModal
+        open={cvOpen}
+        lang={lang}
+        projects={projects}
+        onClose={() => setCvOpen(false)}
       />
 
       <ContactModal
@@ -414,6 +601,97 @@ export default function App() {
         initialScopes={contactPresetScope}
         onClose={() => setContactModalOpen(false)}
       />
+
+      {/* Interactive Mobile Chapter Switcher Bar with quick-jump popover */}
+      {!anyOverlayOpen && (
+        <div
+          data-mobile-nav="true"
+          className="lg:hidden fixed bottom-5 start-4 z-30 flex flex-col items-start gap-2"
+        >
+          {mobileJumpOpen && (
+            <div
+              role="menu"
+              aria-label={lang === 'ar' ? 'انتقال سريع للفصول' : 'Quick jump to chapter'}
+              className={`min-w-[180px] rounded-2xl border p-1.5 backdrop-blur-xl shadow-[0_18px_42px_rgba(0,0,0,0.42)] ${
+                isLightTheme
+                  ? 'bg-[#FAF7F2]/95 border-[#141416]/14 text-[#141416]'
+                  : 'bg-[#121214]/95 border-[#F7F5F0]/14 text-[#F7F5F0]'
+              }`}
+            >
+              {CHAPTER_IDS.map((ch) => {
+                const isActive = ch.index === activeChapter;
+                return (
+                  <button
+                    key={ch.slug}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => selectChapter(ch.index)}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#D63A2E] text-[#FAF7F2]'
+                        : isLightTheme
+                        ? 'hover:bg-[#141416]/6 text-[#141416]'
+                        : 'hover:bg-[#F7F5F0]/8 text-[#F7F5F0]'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono text-[10.5px] tabular-nums ${
+                        isActive ? 'text-[#FAF7F2]/85' : 'text-[#D63A2E]'
+                      }`}
+                    >
+                      0{ch.index + 1}
+                    </span>
+                    <span>{lang === 'ar' ? ch.labelAr : ch.labelEn}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <nav
+            aria-label={lang === 'ar' ? 'التنقل بين الفصول على الهاتف' : 'Mobile chapter navigation'}
+            className={`inline-flex items-center gap-1 px-1.5 py-1.5 rounded-full border backdrop-blur-md transition-colors duration-300 shadow-[0_10px_28px_rgba(0,0,0,0.32)] ${
+              isLightTheme
+                ? 'bg-[#FAF7F2]/94 border-[#141416]/14 text-[#141416]'
+                : 'bg-[#121214]/94 border-[#F7F5F0]/16 text-[#F7F5F0]'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => stepChapter(-1)}
+              disabled={activeChapter === 0}
+              aria-label={lang === 'ar' ? 'الفصل السابق' : 'Previous chapter'}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-sm active:scale-95 disabled:opacity-30 cursor-pointer disabled:cursor-default transition-all"
+            >
+              <span aria-hidden="true">↑</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileJumpOpen((prev) => !prev)}
+              aria-expanded={mobileJumpOpen}
+              className="px-2.5 py-1.5 rounded-full flex items-center gap-1.5 font-mono text-[11px] tabular-nums cursor-pointer active:scale-95 transition-transform"
+            >
+              <span className="text-[#D63A2E] font-medium">0{activeChapter + 1}</span>
+              <span className={isLightTheme ? 'text-[#141416]/80' : 'text-[#F7F5F0]/85'}>
+                {lang === 'ar'
+                  ? CHAPTER_IDS[activeChapter].labelAr
+                  : CHAPTER_IDS[activeChapter].labelEn}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => stepChapter(1)}
+              disabled={activeChapter === 4}
+              aria-label={lang === 'ar' ? 'الفصل التالي' : 'Next chapter'}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-sm active:scale-95 disabled:opacity-30 cursor-pointer disabled:cursor-default transition-all"
+            >
+              <span aria-hidden="true">↓</span>
+            </button>
+          </nav>
+        </div>
+      )}
 
       <FloatingWhatsApp
         lang={lang}

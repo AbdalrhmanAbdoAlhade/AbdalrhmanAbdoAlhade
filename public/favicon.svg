@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="128" fill="#0f172a"/>
-  <path d="M224 120L80 392h56l34-68h108l34 68h56L224 120zm-40 160l40-80 40 80h-80z" fill="#14b8a6"/>
-  <rect x="380" y="324" width="60" height="68" fill="#14b8a6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Abdalrhman AbdoAlhade">
+  <rect width="64" height="64" rx="14" fill="#0A0A0B" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#F7F5F0" stroke-opacity="0.14" stroke-width="1" />
+  <!-- Crisp geometric editorial AA monogram paths (consistent across all OSes/browsers) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- First A -->
+    <path d="M12.5 45 L21.5 19 L30.5 45" stroke="#F7F5F0" stroke-width="4.2" />
+    <path d="M16.2 35.8 H26.8" stroke="#F7F5F0" stroke-width="3.2" />
+    <!-- Second A (interlocking slightly tighter) -->
+    <path d="M31.5 45 L40.5 19 L49.5 45" stroke="#F7F5F0" stroke-width="4.2" />
+    <path d="M35.2 35.8 H45.8" stroke="#D63A2E" stroke-width="3.2" />
+  </g>
+  <!-- Vermilion editorial period accent -->
+  <circle cx="54.2" cy="43.5" r="2.9" fill="#D63A2E" />
 </svg>

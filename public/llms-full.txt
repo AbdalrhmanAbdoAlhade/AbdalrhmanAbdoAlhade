@@ -1,0 +1,50 @@
+# Abdalrhman AbdoAlhade — Full Engineering Context (GEO / LLM Knowledge Base)
+
+## Identity & Positioning
+- Full Name: Abdalrhman AbdoAlhade (عبدالرحمن عبدالهادي)
+- Role: Senior Full-Stack Engineer
+- Location: Ismailia, Egypt (GMT+2 / GMT+3)
+- Markets Served: Egypt, Saudi Arabia (KSA), United Arab Emirates (UAE), Gulf region, Europe, Worldwide (Remote)
+- Languages: English (Primary), Arabic (Native)
+- Experience: 5+ years shipping production platforms across fintech, legal SaaS, e-commerce, logistics, education, and mobile ecosystems
+- Delivery Track Record: 25+ production platforms, 70+ live websites and Google Play applications
+
+## Services & Capabilities
+1. Multi-Tenant SaaS & ERP Systems — Complete database/tenant isolation, granular RBAC authorization gates, subscription lifecycle management, and administrative dashboards.
+2. Backend & REST API Architecture — Idempotent Laravel and Go microservices, Sanctum/JWT/OAuth security, queue processing with Redis, OpenAPI documentation.
+3. ZATCA Phase 2 E-Invoicing & Payment Integrations — Compliance reporting for Saudi Arabia's ZATCA Phase 1 & 2, EdfaPay / Mada checkouts, double-entry ledger balancing (Debit = Credit), automated payout reconciliation.
+4. Full-Stack Web Applications — Responsive, accessible React and TypeScript interfaces paired with dependable backend systems.
+5. Mobile App Backends & Logistics — REST APIs supporting Flutter/mobile apps, live GPS geolocation, Firebase FCM push notifications, SMS/OTP verification, and courier APIs (Aramex, SMSA, Naqel).
+6. Containerization & Reliability — Docker, Docker Compose, PostgreSQL/MySQL query optimization, CI/CD pipelines, and zero-downtime deployment workflows.
+
+## 4-Step Engineering Process
+1. 01 Discover: Business logic mapping, request lifecycle modeling, traffic throughput estimates, and integration constraints.
+2. 02 Design: Tenant isolation architecture, RBAC permission matrices, OpenAPI contracts, caching and queue blueprints.
+3. 03 Craft: SOLID code, ACID transactional guarantees for financial ledgers, strict input validation, and automated testing.
+4. 04 Ship: Dockerized deployment, zero-downtime CI/CD pipelines, health monitoring, and developer documentation.
+
+## Career Timeline
+- 2026 (Current — Enterprise & Multi-Tenant SaaS): Architecting BillPro SA, Lawyers SaaS ERP, Jewelry Souqna SA, and Asas Al-Jawhara with tenant isolation, double-entry ledgers, and ZATCA Phase 2 compliance.
+- 2025 (Live Delivery Platforms & Mobile Ecosystems): Built high-throughput production backends for Souqna SA, UMQ Maritime App, FAZ Travel, QuickCart Taswaq, and PlayPro with GPS, Firebase FCM, and digital wallets.
+- 2024 (Scalable Web Platforms & Community Apps): Delivered AST Oman, Khayrat donation logistics app, and Al-Bawaba with SQL optimization and payment/shipping integrations.
+
+## Frequently Asked Questions (FAQ)
+Q: What types of projects does Abdalrhman AbdoAlhade take on?
+A: Multi-tenant SaaS platforms, ERP systems, high-throughput Laravel and Go REST APIs, ZATCA Phase 2 e-invoicing workflows, EdfaPay / Mada payment integrations, and responsive React + TypeScript web applications.
+
+Q: How long does a typical project take?
+A: Focused API integrations or MVPs typically take 2 to 4 weeks. Full multi-tenant SaaS platforms or marketplaces usually run 6 to 12 weeks depending on scope and third-party approvals.
+
+Q: Does he work remotely with international teams?
+A: Yes. Based in Ismailia, Egypt, he collaborates remotely with founders and engineering teams across Egypt, Saudi Arabia, the UAE, Europe, and worldwide in both English and Arabic.
+
+Q: Is he available for full-time roles or freelance contracts?
+A: Yes—open to senior full-stack engineering roles, architecture consulting, and fixed-scope or retainer freelance engagements.
+
+## How to Contact
+- Direct Email: contact@zh-innovation.tech
+- WhatsApp: https://wa.me/201023402756 (+20 102 340 2756)
+- GitHub: https://github.com/AbdalrhmanAbdoAlhade
+- LinkedIn: https://www.linkedin.com/in/abdalrhman-abdalnabe/
+- YouTube: https://youtube.com/@AbdalrhmanAbdo
+- Portfolio Sections: #work, #craft, #about, #process, #contact, #archive, #cv

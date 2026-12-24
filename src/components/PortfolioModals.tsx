@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Link2,
   Mail,
   X,
 } from 'lucide-react';
@@ -75,6 +76,10 @@ function buildCaseStudy(project: ProjectItem, lang: Language) {
 interface ProjectModalProps {
   project: ProjectItem | null;
   lang: Language;
+  currentIndex?: number;
+  totalCount?: number;
+  onPrev?: () => void;
+  onNext?: () => void;
   onClose: () => void;
   onDiscussProject: (project: ProjectItem) => void;
 }
@@ -82,24 +87,38 @@ interface ProjectModalProps {
 export function ProjectModal({
   project,
   lang,
+  currentIndex,
+  totalCount,
+  onPrev,
+  onNext,
   onClose,
   onDiscussProject,
 }: ProjectModalProps) {
   const copy = UI_COPY[lang];
   const [imgIndex, setImgIndex] = useState(0);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     setImgIndex(0);
+    setLinkCopied(false);
   }, [project?.id]);
 
   useEffect(() => {
     if (!project) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'ArrowRight') {
+        if (lang === 'ar' && onPrev) onPrev();
+        else if (lang !== 'ar' && onNext) onNext();
+      } else if (e.key === 'ArrowLeft') {
+        if (lang === 'ar' && onNext) onNext();
+        else if (lang !== 'ar' && onPrev) onPrev();
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [project, onClose]);
+  }, [project, lang, onClose, onPrev, onNext]);
 
   const caseStudy = useMemo(
     () => (project ? buildCaseStudy(project, lang) : null),
@@ -107,6 +126,21 @@ export function ProjectModal({
   );
 
   if (!project || !caseStudy) return null;
+
+  const handleCopyDirectLink = async () => {
+    try {
+      const shareUrl = `${window.location.origin}${window.location.pathname}#project/${encodeURIComponent(project.id)}`;
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const PrevIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
+  const NextIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const showPager = Boolean(onPrev && onNext && totalCount && totalCount > 1);
 
   const category = lang === 'ar' ? project.categoryAr : project.category;
   const duration = lang === 'ar' ? project.durationLabelAr : project.durationLabel;
@@ -144,14 +178,36 @@ export function ProjectModal({
 
           <div className="absolute inset-0 bg-gradient-to-t from-[#121214] via-black/45 to-transparent" />
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={copy.projects.close}
-            className="absolute top-4 end-4 w-9 h-9 rounded-full bg-black/65 hover:bg-[#D63A2E] text-[#F7F5F0] border border-[#F7F5F0]/20 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="absolute top-4 end-4 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyDirectLink}
+              aria-label={lang === 'ar' ? 'نسخ رابط المشروع' : 'Copy direct project link'}
+              title={lang === 'ar' ? 'نسخ رابط المشروع' : 'Copy direct link'}
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-black/65 hover:bg-[#141416] text-[#F7F5F0] border border-[#F7F5F0]/20 text-[11px] font-mono transition-colors cursor-pointer"
+            >
+              {linkCopied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#4ADE80]" />
+                  <span>{lang === 'ar' ? 'تم النسخ' : 'Copied'}</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{lang === 'ar' ? 'نسخ الرابط' : 'Copy link'}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={copy.projects.close}
+              className="w-9 h-9 rounded-full bg-black/65 hover:bg-[#D63A2E] text-[#F7F5F0] border border-[#F7F5F0]/20 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
 
           <div className="absolute bottom-4 inset-x-6">
             <div className="text-[11.5px] font-mono text-[#D4D1C8] mb-1">
@@ -259,6 +315,35 @@ export function ProjectModal({
               )}
             </div>
           </div>
+
+          {/* Prev / Next Project Navigation Bar */}
+          {showPager && (
+            <div className="pt-4 border-t border-[#F7F5F0]/10 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={onPrev}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#F7F5F0]/14 hover:border-[#D63A2E] text-[12px] text-[#E7E5DE] hover:text-[#F7F5F0] transition-colors cursor-pointer"
+              >
+                <PrevIcon className="w-3.5 h-3.5" />
+                <span>{lang === 'ar' ? 'المشروع السابق' : 'Previous'}</span>
+              </button>
+
+              {typeof currentIndex === 'number' && typeof totalCount === 'number' && (
+                <span className="font-mono text-[11px] text-[#9E9C96] tabular-nums">
+                  {String(currentIndex + 1).padStart(2, '0')} / {String(totalCount).padStart(2, '0')}
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={onNext}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#F7F5F0]/14 hover:border-[#D63A2E] text-[12px] text-[#E7E5DE] hover:text-[#F7F5F0] transition-colors cursor-pointer"
+              >
+                <span>{lang === 'ar' ? 'المشروع التالي' : 'Next'}</span>
+                <NextIcon className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -36,12 +36,13 @@
 
   html,
   body {
-    height: 100%;
+    min-height: 100%;
     width: 100%;
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: var(--font-sans);
     overflow-x: hidden;
+    overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -285,5 +286,50 @@ details.editorial-qa[open] .qa-plus-icon {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean A4 print export for the CV Summary Modal */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    overflow: visible !important;
+    min-height: auto !important;
+  }
+
+  body.cv-printing * {
+    visibility: hidden !important;
+  }
+
+  body.cv-printing #cv-printable-sheet,
+  body.cv-printing #cv-printable-sheet * {
+    visibility: visible !important;
+  }
+
+  body.cv-printing #cv-printable-sheet {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
   }
 }

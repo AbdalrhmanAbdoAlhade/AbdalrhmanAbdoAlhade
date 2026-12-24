@@ -9,11 +9,18 @@ import { INFRA_TOOLS, TECH_MATRIX_CARDS } from '../data/extraSectionsData';
 interface CraftSlideProps {
   lang: Language;
   onOpenArchive: () => void;
+  onPrevChapter?: () => void;
+  onNextChapter?: () => void;
 }
 
 type RoleId = 'backend' | 'fullstack' | 'api' | 'devops';
 
-export function CraftSlide({ lang, onOpenArchive }: CraftSlideProps) {
+export function CraftSlide({
+  lang,
+  onOpenArchive,
+  onPrevChapter,
+  onNextChapter,
+}: CraftSlideProps) {
   const [activeRole, setActiveRole] = useState<RoleId>('backend');
   const [codeTabIndex, setCodeTabIndex] = useState(0);
 
@@ -84,7 +91,7 @@ export function CraftSlide({ lang, onOpenArchive }: CraftSlideProps) {
   return (
     <section
       aria-label={lang === 'ar' ? 'الخبرات والتقنيات' : 'Roles and craft'}
-      className="w-full min-h-screen bg-[#0A0A0B] text-[#F7F5F0] flex items-center py-24 lg:py-28 px-5 sm:px-10 lg:px-16"
+      className="w-full min-h-[100svh] bg-[#0A0A0B] text-[#F7F5F0] flex items-center pt-24 pb-28 lg:py-28 px-5 sm:px-10 lg:px-16"
     >
       <div className="w-full max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-12 lg:gap-20 items-center editorial-reveal">
         {/* Left Editorial Typography & Hairline Accordion */}
@@ -275,6 +282,31 @@ export function CraftSlide({ lang, onOpenArchive }: CraftSlideProps) {
             )}
           </div>
         </div>
+
+        {(onPrevChapter || onNextChapter) && (
+          <div className="lg:col-span-2 pt-6 border-t border-[#F7F5F0]/10 flex items-center justify-between gap-4">
+            {onPrevChapter ? (
+              <button
+                type="button"
+                onClick={onPrevChapter}
+                className="text-[12px] font-mono uppercase tracking-[0.12em] text-[#9E9C96] hover:text-[#F7F5F0] py-2 transition-colors cursor-pointer"
+              >
+                {lang === 'ar' ? '↑ السابق: الأعمال' : '↑ Prev: Work'}
+              </button>
+            ) : (
+              <span />
+            )}
+            {onNextChapter && (
+              <button
+                type="button"
+                onClick={onNextChapter}
+                className="text-[12px] font-mono uppercase tracking-[0.12em] text-[#D63A2E] hover:text-[#F7F5F0] py-2 transition-colors cursor-pointer"
+              >
+                {lang === 'ar' ? 'التالي: عني ↓' : 'Next: About ↓'}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

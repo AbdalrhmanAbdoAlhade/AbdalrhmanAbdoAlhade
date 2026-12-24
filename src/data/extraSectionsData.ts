@@ -383,3 +383,50 @@ export const LIVE_SITES_DIRECTORY: LiveSiteEntry[] = RAW_LIVE_SITES.map((entry) 
     category: isApp ? 'app' : 'web',
   };
 });
+
+export interface FAQItem {
+  id: string;
+  questionEn: string;
+  questionAr: string;
+  answerEn: string;
+  answerAr: string;
+}
+
+export const PORTFOLIO_FAQS: FAQItem[] = [
+  {
+    id: 'projects',
+    questionEn: 'What types of projects do you take on?',
+    questionAr: 'ما نوع المشاريع والأنظمة التي تنفّذها؟',
+    answerEn:
+      'Multi-tenant SaaS platforms, ERP systems, high-throughput Laravel and Go REST APIs, ZATCA Phase 2 e-invoicing workflows, EdfaPay / Mada payment integrations, and responsive React + TypeScript web applications.',
+    answerAr:
+      'منصات SaaS متعددة المستأجرين، أنظمة ERP، واجهات REST API عالية الأداء باستخدام Laravel و Go، تكامل الفوترة الإلكترونية ZATCA المرحلة الثانية وبوابات الدفع EdfaPay، وتطبيقات ويب متكاملة بـ React و TypeScript.',
+  },
+  {
+    id: 'timeline',
+    questionEn: 'How long does a typical project take?',
+    questionAr: 'كم يستغرق تنفيذ المشروع عادةً؟',
+    answerEn:
+      'Focused API integrations or MVPs typically take 2 to 4 weeks. Full multi-tenant SaaS platforms or marketplaces usually run 6 to 12 weeks depending on scope and third-party approvals.',
+    answerAr:
+      'التكاملات المركزة أو النسخ الأولية (MVP) تستغرق غالباً من أسبوعين إلى 4 أسابيع، بينما تستغرق منصات الـ SaaS والمتاجر المتكاملة من 6 إلى 12 أسبوعاً حسب حجم المتطلبات والربط الخارجي.',
+  },
+  {
+    id: 'remote',
+    questionEn: 'Do you work remotely with international teams?',
+    questionAr: 'هل تعمل عن بُعد مع فرق وشركات خارج مصر؟',
+    answerEn:
+      'Yes. Based in Ismailia, Egypt, I collaborate remotely with founders and engineering teams across Egypt, Saudi Arabia, the UAE, Europe, and worldwide in both English and Arabic.',
+    answerAr:
+      'نعم، مقري في الإسماعيلية وأعمل عن بُعد بانتظام مع شركات ورواد أعمال في مصر والسعودية والإمارات وأوروبا وحول العالم باللغتين العربية والإنجليزية.',
+  },
+  {
+    id: 'availability',
+    questionEn: 'Are you open to full-time roles or freelance contracts?',
+    questionAr: 'هل أنت متاح للعمل بدوام كامل أم عقود مشاريع؟',
+    answerEn:
+      'Both. I am open to senior full-stack engineering roles, architecture consulting, and fixed-scope or retainer freelance engagements.',
+    answerAr:
+      'متاح لكلا الخيارين: فرص عمل بدوام كامل في منصب مهندس Full-Stack أول، أو استشارات معمارية وتنفيذ مشاريع بنظام النطاق المحدد أو التعاقد الشهري.',
+  },
+];

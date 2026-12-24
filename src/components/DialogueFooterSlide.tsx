@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Language, PROFILE, SERVICES } from '../data/portfolioData';
+import { PORTFOLIO_FAQS } from '../data/extraSectionsData';
 
 interface DialogueFooterSlideProps {
   lang: Language;
   onOpenContact: () => void;
   onOpenArchive: () => void;
+  onOpenCv: () => void;
   onBackToTop: () => void;
 }
 
@@ -13,10 +15,12 @@ export function DialogueFooterSlide({
   lang,
   onOpenContact,
   onOpenArchive,
+  onOpenCv,
   onBackToTop,
 }: DialogueFooterSlideProps) {
   const [copied, setCopied] = useState(false);
   const [cairoTime, setCairoTime] = useState('');
+  const [openFaqId, setOpenFaqId] = useState<string | null>(PORTFOLIO_FAQS[0].id);
 
   useEffect(() => {
     const updateClock = () => {
@@ -51,7 +55,7 @@ export function DialogueFooterSlide({
   return (
     <section
       aria-label={lang === 'ar' ? 'تواصل معي' : 'Contact and footer'}
-      className="w-full min-h-screen flex flex-col bg-[#0A0A0B]"
+      className="w-full min-h-[100svh] flex flex-col bg-[#0A0A0B]"
     >
       {/* Top Half: Warm Cream Editorial Dialogue Outro */}
       <div className="relative bg-[#F4F0E8] text-[#141416] pt-28 sm:pt-32 pb-16 sm:pb-20 px-5 sm:px-10 lg:px-16 flex-1 flex items-center">
@@ -123,11 +127,60 @@ export function DialogueFooterSlide({
               </details>
             </div>
           </div>
+
+          {/* Hairline Editorial FAQ Accordion */}
+          <div className="mt-14 pt-10 border-t border-[#141416]/12 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 lg:gap-12">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5B5954]">
+                {lang === 'ar' ? 'أسئلة شائعة' : 'Common Questions'}
+              </p>
+              <p className="text-[13px] text-[#5B5954] mt-2 leading-relaxed max-w-[240px]">
+                {lang === 'ar'
+                  ? 'إجابات سريعة حول التفرغ، المدة، وطريقة التعاون.'
+                  : 'Quick answers on availability, timelines, and working together.'}
+              </p>
+            </div>
+
+            <div className="divide-y divide-[#141416]/12 border-t border-b border-[#141416]/12">
+              {PORTFOLIO_FAQS.map((item) => {
+                const isOpen = openFaqId === item.id;
+                return (
+                  <div key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                      aria-expanded={isOpen}
+                      className="w-full py-4 flex items-center justify-between gap-4 text-start cursor-pointer group"
+                    >
+                      <span className="font-display text-[17px] sm:text-[19px] text-[#141416] group-hover:text-[#D63A2E] transition-colors">
+                        {lang === 'ar' ? item.questionAr : item.questionEn}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`text-lg text-[#D63A2E] shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-45' : ''
+                        }`}
+                      >
+                        +
+                      </span>
+                    </button>
+                    <div className="roles-reveal" data-open={isOpen}>
+                      <div>
+                        <p className="pb-4 text-[14px] leading-[1.68] text-[#3F3E3B] max-w-[680px]">
+                          {lang === 'ar' ? item.answerAr : item.answerEn}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Bottom Half: Black Architectural Footer (Shimmering Beam CTA) */}
-      <footer className="bg-[#0A0A0B] text-[#F7F5F0] pt-14 sm:pt-16 pb-9 px-5 sm:px-10 lg:px-16 border-t border-[#F7F5F0]/10">
+      <footer className="bg-[#0A0A0B] text-[#F7F5F0] pt-14 sm:pt-16 pb-24 lg:pb-9 px-5 sm:px-10 lg:px-16 border-t border-[#F7F5F0]/10">
         <div className="w-full max-w-[1360px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-12 lg:gap-20 mb-14">
             {/* Brand Column */}
@@ -223,6 +276,15 @@ export function DialogueFooterSlide({
                   <li>
                     <button
                       type="button"
+                      onClick={onOpenCv}
+                      className="text-[#F7F5F0] hover:text-[#D63A2E] transition-colors cursor-pointer"
+                    >
+                      {lang === 'ar' ? 'السيرة الذاتية / PDF' : 'Printable CV / PDF'}
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
                       onClick={onOpenArchive}
                       className="text-[#F7F5F0] hover:text-[#D63A2E] transition-colors cursor-pointer"
                     >
@@ -275,7 +337,7 @@ export function DialogueFooterSlide({
             <div className="flex items-center gap-4">
               {cairoTime && (
                 <span className="font-mono text-[11.5px] px-2.5 py-1 rounded-md bg-[#F7F5F0]/[0.04] border border-[#F7F5F0]/10 text-[#D1D0C9] tabular-nums">
-                  {lang === 'ar' ? 'القاهرة' : 'CAI'} {cairoTime}
+                  {lang === 'ar' ? 'الإسماعيلية' : 'ISM'} {cairoTime}
                 </span>
               )}
 

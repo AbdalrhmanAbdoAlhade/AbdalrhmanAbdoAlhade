@@ -28,6 +28,7 @@ function CarouselCardImage({ project }: { project: ProjectItem }) {
       src={src}
       alt={project.title}
       referrerPolicy="no-referrer"
+      decoding="async"
       draggable={false}
       onError={() => setImgIdx((prev) => prev + 1)}
       className="w-full h-full object-cover select-none transition-transform duration-500 group-hover:scale-[1.03]"
@@ -42,12 +43,17 @@ export function WorkSlide({
   onOpenArchive,
   onNextChapter,
 }: WorkSlideProps) {
-  const featured = useMemo(() => {
-    const list = projects.filter((p) => p.isFeatured);
-    return (list.length >= 6 ? list : projects).slice(0, 10);
+  // Rotate every project returned from the API without slicing or tripling large lists
+  const items = useMemo(() => {
+    if (projects.length === 0) return [];
+    const minSlots = 12;
+    if (projects.length >= minSlots) return projects;
+    const repeated: ProjectItem[] = [];
+    while (repeated.length < minSlots) {
+      repeated.push(...projects);
+    }
+    return repeated;
   }, [projects]);
-
-  const tripled = useMemo(() => [...featured, ...featured, ...featured], [featured]);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -64,23 +70,26 @@ export function WorkSlide({
   };
 
   useEffect(() => {
-    if (featured.length === 0) return;
+    if (items.length === 0) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
 
-    // Start centered in the middle copy
-    const initialStep = getStepWidth();
-    offsetRef.current = featured.length * initialStep;
+    // Trim stale refs if project count changes after the live API responds
+    cardRefs.current.length = items.length;
+    offsetRef.current = 0;
 
     const layout = () => {
       const stage = stageRef.current;
       if (!stage) return;
 
       const step = getStepWidth();
-      const setWidth = featured.length * step;
+      const setWidth = items.length * step;
       const vw = stage.clientWidth || window.innerWidth;
       const center = vw / 2;
+      const gap = vw < 640 ? 18 : vw < 1024 ? 20 : 24;
+      const cardW = step - gap;
+      const cullRange = vw * 0.85;
 
       // Gentle auto-drift when idle
       if (!dragRef.current.active && !hoverRef.current && !prefersReduced) {
@@ -91,23 +100,29 @@ export function WorkSlide({
         offsetRef.current += velocityRef.current;
       }
 
-      // Seamless infinite wrap around middle cycle
-      if (offsetRef.current < setWidth * 0.5) {
-        offsetRef.current += setWidth;
-      } else if (offsetRef.current > setWidth * 1.5) {
-        offsetRef.current -= setWidth;
+      // Keep offset bounded only when idle so active drag deltas stay continuous
+      if (!dragRef.current.active) {
+        offsetRef.current = ((offsetRef.current % setWidth) + setWidth) % setWidth;
       }
+      const viewOffset = ((offsetRef.current % setWidth) + setWidth) % setWidth;
 
       const cards = cardRefs.current;
-      const cardW = step - (vw < 640 ? 18 : vw < 1024 ? 20 : 24);
-
-      for (let i = 0; i < cards.length; i++) {
+      for (let i = 0; i < items.length; i++) {
         const el = cards[i];
         if (!el) continue;
 
-        const rawX = i * step - offsetRef.current + center - cardW / 2;
-        const cardCenter = rawX + cardW / 2;
-        const distNorm = (cardCenter - center) / (vw * 0.56);
+        let raw = ((i * step - viewOffset) % setWidth + setWidth) % setWidth;
+        if (raw > setWidth / 2) raw -= setWidth;
+
+        // Skip layout/compositing transforms for cards far outside the viewport
+        if (Math.abs(raw) > cullRange) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          continue;
+        }
+
+        const rawX = center + raw - cardW / 2;
+        const distNorm = raw / (vw * 0.56);
         const absDist = Math.min(Math.abs(distNorm), 1.6);
 
         // Inverse-fisheye arc: center settles softly back while edges curve gently outward
@@ -115,10 +130,12 @@ export function WorkSlide({
         const rotY = prefersReduced ? 0 : Math.max(-20, Math.min(20, distNorm * -18));
         const arcY = prefersReduced ? 0 : Math.pow(absDist, 2) * 18;
         const opacity = absDist > 1.38 ? 0 : 1 - Math.max(0, absDist - 0.95) * 1.9;
+        const clampedOpacity = Math.max(0, Math.min(1, opacity));
 
         el.style.width = `${cardW}px`;
         el.style.transform = `translate3d(${rawX}px, ${arcY}px, 0) perspective(1100px) rotateY(${rotY}deg) scale(${scale})`;
-        el.style.opacity = String(Math.max(0, Math.min(1, opacity)));
+        el.style.opacity = String(clampedOpacity);
+        el.style.pointerEvents = clampedOpacity > 0.05 ? 'auto' : 'none';
         el.style.zIndex = String(Math.round(20 + absDist * 10));
       }
 
@@ -127,7 +144,7 @@ export function WorkSlide({
 
     rafId = requestAnimationFrame(layout);
     return () => cancelAnimationFrame(rafId);
-  }, [featured]);
+  }, [items]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     dragRef.current = {
@@ -146,7 +163,8 @@ export function WorkSlide({
       dragRef.current.moved = true;
     }
     const nextOffset = dragRef.current.startOffset - dx;
-    velocityRef.current = (nextOffset - offsetRef.current) * 0.4;
+    const rawVelocity = (nextOffset - offsetRef.current) * 0.4;
+    velocityRef.current = Math.max(-32, Math.min(32, rawVelocity));
     offsetRef.current = nextOffset;
   };
 
@@ -173,12 +191,14 @@ export function WorkSlide({
   return (
     <section
       aria-label={lang === 'ar' ? 'أعمال عبدالرحمن عبدالهادي المختارة' : 'Abdalrhman AbdoAlhade — Selected work'}
-      className="relative w-full h-full min-h-screen flex flex-col justify-between bg-[#0A0A0B] text-[#F7F5F0] overflow-hidden pt-24 pb-8 sm:pb-10"
+      className="relative w-full h-full min-h-[100svh] flex flex-col justify-between bg-[#0A0A0B] text-[#F7F5F0] overflow-hidden pt-20 sm:pt-24 pb-24 lg:pb-10"
     >
       {/* Top Centered Display Name */}
       <div className="relative z-20 px-6 text-center editorial-reveal">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#9E9C96] mb-2">
-          {lang === 'ar' ? '01 — أعمال مختارة' : '01 — Selected Work'}
+          {lang === 'ar'
+            ? `01 — جميع المشاريع · ${projects.length}`
+            : `01 — All Projects · ${projects.length}`}
         </p>
         <h1
           className={`font-display font-semibold text-[#F7F5F0] text-center leading-[1.02] text-balance ${
@@ -198,6 +218,7 @@ export function WorkSlide({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onPointerLeave={() => {
           handlePointerUp();
           hoverRef.current = false;
@@ -206,7 +227,7 @@ export function WorkSlide({
           hoverRef.current = true;
         }}
         onWheel={handleWheel}
-        className="relative w-full flex-1 min-h-[300px] sm:min-h-[360px] flex items-center select-none cursor-grab active:cursor-grabbing overflow-hidden my-4"
+        className="relative w-full flex-1 min-h-[260px] sm:min-h-[340px] flex items-center select-none cursor-grab active:cursor-grabbing overflow-hidden my-3 sm:my-4"
         style={{ touchAction: 'pan-y' }}
       >
         {/* Subtle edge vignettes */}
@@ -219,7 +240,7 @@ export function WorkSlide({
           className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 z-30 bg-gradient-to-l from-[#0A0A0B] to-transparent"
         />
 
-        {tripled.map((project, idx) => (
+        {items.map((project, idx) => (
           <button
             key={`${project.id}-${idx}`}
             ref={(el) => {
@@ -305,8 +326,8 @@ export function WorkSlide({
           >
             <span>
               {lang === 'ar'
-                ? 'استعرض كل المشاريع والـ API (+70 موقع)'
-                : `Explore all ${projects.length}+ projects & API archive`}
+                ? `استعرض كل المشاريع (${projects.length}) وأرشيف +70 موقع`
+                : `Explore all ${projects.length} projects & 70+ live sites`}
             </span>
             <span
               aria-hidden="true"

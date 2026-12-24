@@ -1,4 +1,35 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://abdalrhman-abdo-alhade.vercel.app/sitemap.xml
+# Explicitly welcome AI search & generative discovery crawlers (GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Discovery references
+Sitemap: /sitemap.xml
+# LLMs guide: /llms.txt
+# Extended LLMs guide: /llms-full.txt

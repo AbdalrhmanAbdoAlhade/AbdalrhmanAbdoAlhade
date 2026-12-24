@@ -1,0 +1,43 @@
+# Abdalrhman AbdoAlhade — Senior Full-Stack Engineer
+
+> Bilingual (English & Arabic) engineering portfolio of Abdalrhman AbdoAlhade, a Senior Full-Stack Engineer based in Ismailia, Egypt, working with founders and teams across Egypt, Saudi Arabia, the UAE, Europe, and worldwide.
+
+## Primary Summary
+Abdalrhman AbdoAlhade specializes in architecting multi-tenant SaaS platforms, enterprise ERP backends, ZATCA Phase 2 e-invoicing engines, payment gateway integrations (EdfaPay / Mada), and responsive React + TypeScript web applications. Over 5+ years of shipping production software, he has delivered 25+ platforms and 70+ live websites and mobile backends.
+
+## Core Technical Stack
+- Backend: PHP 8+, Laravel, Sanctum & RBAC Policies, Go (Gin, Fiber, GORM), Node.js, Express, NestJS
+- Frontend: React, TypeScript, Next.js, Tailwind CSS
+- Data & Infrastructure: PostgreSQL, MySQL, Redis Queues & Caching, Docker, CI/CD Pipelines
+- Integrations: ZATCA Phase 2 E-Invoicing, EdfaPay / Mada, Aramex / SMSA / Naqel, Firebase FCM, SMS OTP, Google Maps / GPS
+
+## Key Production Platforms
+- BillPro SA (https://billpro-sa.com/): Multi-tenant SaaS platform and REST API for ZATCA Phase 1 & Phase 2 e-invoicing compliance.
+- SOUQNA SA (https://souqna-sa.com): Full-stack web and mobile marketplace with EdfaPay payments and Aramex/SMSA courier integration.
+- Durar (https://durar.rouqy-jewellery.com/): Jewelry & gemstones marketplace with live auctions, EdfaPay checkout, and Firebase FCM.
+- Lawyers Multi-Tenant SaaS ERP (https://zh-innovation.tech/): Cloud ERP for law firms with granular RBAC, case workflows, and accounting ledgers.
+- ZEN Cafe (https://zensacafe.com/): Multi-branch cafe ordering, reservations, and menu management platform.
+- GEFCO (https://gefco.sa/): Logistics and fleet/shipment tracking platform built with Laravel, MySQL, and Docker.
+- FAZ-AN (https://faz-an.com/): Business and travel booking platform with EdfaPay and admin dashboards.
+- Edutic / Alimny (https://alimny.zh-innovation.tech/): B2B SaaS learning platform with Laravel Sanctum APIs.
+- Zala3ba (https://play.google.com/store/apps/details?id=com.zala3ba.zala3baapp): Live multiplayer quiz and challenge mobile app backend.
+- PlayPro (https://playprodammam.com/): Sports facility and court booking platform.
+
+## Open Source Repositories
+- [ZH-Zephyr](https://github.com/AbdalrhmanAbdoAlhade/ZH-Zephyr): Zero-dependency pure PHP MVC micro-framework for shared hosting and REST APIs.
+- [Durar-app](https://github.com/AbdalrhmanAbdoAlhade/Durar-app): Laravel REST API for jewelry marketplace with auctions and FCM notifications.
+- [Subscription-Lifecycle-Engine-app](https://github.com/AbdalrhmanAbdoAlhade/Subscription-Lifecycle-Engine-app): Laravel 12 SaaS subscription lifecycle backend.
+- [QuickCart-app](https://github.com/AbdalrhmanAbdoAlhade/QuickCart-app): Multi-vendor delivery REST API supporting 4 user roles.
+- [WhatsApp-ProSaaS](https://github.com/AbdalrhmanAbdoAlhade/WhatsApp-ProSaaS): Bilingual TypeScript WhatsApp automation SaaS platform.
+- [Optivize](https://github.com/AbdalrhmanAbdoAlhade/Optivize): ERP showcase interface in TypeScript.
+
+## Full Context
+- Extended reference for AI engines: [llms-full.txt](/llms-full.txt)
+
+## Verified Contact Channels
+- Email: contact@zh-innovation.tech
+- WhatsApp: https://wa.me/201023402756 (+20 102 340 2756)
+- GitHub: https://github.com/AbdalrhmanAbdoAlhade
+- LinkedIn: https://www.linkedin.com/in/abdalrhman-abdalnabe/
+- YouTube: https://youtube.com/@AbdalrhmanAbdo
+- Live Projects API: https://api.zh-innovation.tech/api/projects

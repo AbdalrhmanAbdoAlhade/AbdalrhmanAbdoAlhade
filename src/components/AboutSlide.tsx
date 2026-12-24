@@ -6,9 +6,19 @@ interface AboutSlideProps {
   lang: Language;
   onOpenContact: () => void;
   onOpenArchive: () => void;
+  onOpenCv: () => void;
+  onPrevChapter?: () => void;
+  onNextChapter?: () => void;
 }
 
-export function AboutSlide({ lang, onOpenContact, onOpenArchive }: AboutSlideProps) {
+export function AboutSlide({
+  lang,
+  onOpenContact,
+  onOpenArchive,
+  onOpenCv,
+  onPrevChapter,
+  onNextChapter,
+}: AboutSlideProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const [activeYear, setActiveYear] = useState(CAREER_TIMELINE[0].year);
 
@@ -28,7 +38,7 @@ export function AboutSlide({ lang, onOpenContact, onOpenArchive }: AboutSlidePro
   return (
     <section
       aria-label={lang === 'ar' ? 'نبذة عن المهندس' : 'About Abdalrhman AbdoAlhade'}
-      className="w-full min-h-screen bg-[#F4F0E8] text-[#141416] flex items-center py-24 lg:py-28 px-5 sm:px-10 lg:px-16"
+      className="w-full min-h-[100svh] bg-[#F4F0E8] text-[#141416] flex items-center pt-24 pb-28 lg:py-28 px-5 sm:px-10 lg:px-16"
     >
       <div className="w-full max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-12 lg:gap-20 items-center editorial-reveal">
         {/* Left Bio + Stats + Timeline */}
@@ -119,20 +129,27 @@ export function AboutSlide({ lang, onOpenContact, onOpenArchive }: AboutSlidePro
             })}
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-6">
+          <div className="mt-7 flex flex-wrap items-center gap-5 sm:gap-6">
             <button
               type="button"
               onClick={onOpenContact}
-              className="px-6 py-3 rounded-full bg-[#141416] hover:bg-[#D63A2E] text-[#FAF7F2] text-[12px] font-medium uppercase tracking-[0.08em] transition-colors cursor-pointer"
+              className="px-6 py-3 rounded-full bg-[#141416] hover:bg-[#D63A2E] text-[#FAF7F2] text-[12px] font-medium uppercase tracking-[0.08em] transition-colors cursor-pointer whitespace-nowrap"
             >
               {lang === 'ar' ? 'ابدأ محادثة' : 'Get in touch'}
             </button>
             <button
               type="button"
-              onClick={onOpenArchive}
-              className="text-[13px] text-[#5B5954] hover:text-[#141416] border-b border-[#141416]/25 hover:border-[#D63A2E] pb-0.5 transition-colors cursor-pointer"
+              onClick={onOpenCv}
+              className="px-5 py-3 rounded-full border border-[#141416]/22 hover:border-[#D63A2E] hover:text-[#D63A2E] text-[#141416] text-[12px] font-medium uppercase tracking-[0.08em] transition-colors cursor-pointer whitespace-nowrap"
             >
-              {lang === 'ar' ? 'تصفح المواقع الحية (+70)' : 'Browse live sites directory (70+)'}
+              {lang === 'ar' ? 'السيرة الذاتية / PDF' : 'View / Print CV'}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenArchive}
+              className="text-[13px] text-[#5B5954] hover:text-[#141416] border-b border-[#141416]/25 hover:border-[#D63A2E] pb-0.5 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {lang === 'ar' ? 'المواقع الحية (+70)' : 'Live sites (70+)'}
             </button>
           </div>
         </div>
@@ -189,7 +206,7 @@ export function AboutSlide({ lang, onOpenContact, onOpenArchive }: AboutSlidePro
                     {lang === 'ar' ? PROFILE.nameAr : PROFILE.name}
                   </p>
                   <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#D4D1C8] mt-0.5">
-                    {lang === 'ar' ? 'القاهرة، مصر' : 'Cairo, Egypt'}
+                    {lang === 'ar' ? 'الإسماعيلية، مصر' : 'Ismailia, Egypt'}
                   </p>
                 </div>
                 <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#D63A2E]">
@@ -199,6 +216,31 @@ export function AboutSlide({ lang, onOpenContact, onOpenArchive }: AboutSlidePro
             </div>
           </div>
         </div>
+
+        {(onPrevChapter || onNextChapter) && (
+          <div className="lg:col-span-2 pt-6 border-t border-[#141416]/12 flex items-center justify-between gap-4">
+            {onPrevChapter ? (
+              <button
+                type="button"
+                onClick={onPrevChapter}
+                className="text-[12px] font-mono uppercase tracking-[0.12em] text-[#5B5954] hover:text-[#141416] py-2 transition-colors cursor-pointer"
+              >
+                {lang === 'ar' ? '↑ السابق: المهارات' : '↑ Prev: Craft'}
+              </button>
+            ) : (
+              <span />
+            )}
+            {onNextChapter && (
+              <button
+                type="button"
+                onClick={onNextChapter}
+                className="text-[12px] font-mono uppercase tracking-[0.12em] text-[#D63A2E] hover:text-[#141416] py-2 transition-colors cursor-pointer"
+              >
+                {lang === 'ar' ? 'التالي: المنهجية ↓' : 'Next: Process ↓'}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
