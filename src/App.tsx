@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, LazyMotion, MotionConfig, useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { ChapterIndex, Navbar } from './components/Navbar';
+import { FADE_QUICK, SPRING_CHAPTER, SPRING_SHEET, SPRING_SNAPPY } from './lib/springs';
+
+const loadMotionFeatures = () => import('./lib/motionFeatures').then((res) => res.default);
 import { WorkSlide } from './components/WorkSlide';
 import { CraftSlide } from './components/CraftSlide';
 import { AboutSlide } from './components/AboutSlide';
@@ -82,6 +87,7 @@ export default function App() {
   const [contactSubject, setContactSubject] = useState('');
   const [contactPresetScope, setContactPresetScope] = useState<string[]>([]);
   const [mobileJumpOpen, setMobileJumpOpen] = useState(false);
+  const shouldReduce = useReducedMotion();
 
   const wheelLockRef = useRef(false);
   const wheelAccumRef = useRef(0);
@@ -447,10 +453,10 @@ export default function App() {
     handleOpenContact(project.title, inferredScopes);
   };
 
-  const transitionClass = direction === 'next' ? 'chapter-enter-next' : 'chapter-enter-prev';
-
   return (
-    <div className="relative min-h-screen w-full bg-[#0A0A0B] text-[#F7F5F0] overflow-x-hidden">
+    <LazyMotion features={loadMotionFeatures} strict>
+    <MotionConfig reducedMotion="user">
+    <div className="relative min-h-dvh w-full bg-[#0A0A0B] text-[#F7F5F0] overflow-x-hidden">
       {/* Subtle organic paper/film grain */}
       <div className="grain-overlay" aria-hidden="true" />
 
@@ -466,9 +472,23 @@ export default function App() {
         onOpenContact={() => handleOpenContact('', [])}
       />
 
-      {/* Active Editorial Chapter with directional transition */}
+      {/* Active Editorial Chapter with interruptible spring transition */}
       <main className="w-full min-h-[100svh] overflow-x-clip">
-        <div key={activeChapter} className={`w-full min-h-[100svh] ${transitionClass}`}>
+        <m.div
+          key={activeChapter}
+          initial={
+            shouldReduce
+              ? { opacity: 0 }
+              : {
+                  opacity: 0,
+                  y: direction === 'next' ? 28 : -28,
+                  scale: 0.992,
+                }
+          }
+          animate={shouldReduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          transition={shouldReduce ? FADE_QUICK : SPRING_CHAPTER}
+          className="w-full min-h-[100svh]"
+        >
           {activeChapter === 0 && (
             <WorkSlide
               lang={lang}
@@ -516,7 +536,7 @@ export default function App() {
               onBackToTop={() => selectChapter(0)}
             />
           )}
-        </div>
+        </m.div>
       </main>
 
       {/* Subtle Vertical Chapter Progress Rail (desktop only) */}
@@ -606,47 +626,55 @@ export default function App() {
       {!anyOverlayOpen && (
         <div
           data-mobile-nav="true"
-          className="lg:hidden fixed bottom-5 start-4 z-30 flex flex-col items-start gap-2"
+          className="lg:hidden fixed safe-fixed-bottom-start z-30 flex flex-col items-start gap-2"
         >
-          {mobileJumpOpen && (
-            <div
-              role="menu"
-              aria-label={lang === 'ar' ? 'انتقال سريع للفصول' : 'Quick jump to chapter'}
-              className={`min-w-[180px] rounded-2xl border p-1.5 backdrop-blur-xl shadow-[0_18px_42px_rgba(0,0,0,0.42)] ${
-                isLightTheme
-                  ? 'bg-[#FAF7F2]/95 border-[#141416]/14 text-[#141416]'
-                  : 'bg-[#121214]/95 border-[#F7F5F0]/14 text-[#F7F5F0]'
-              }`}
-            >
-              {CHAPTER_IDS.map((ch) => {
-                const isActive = ch.index === activeChapter;
-                return (
-                  <button
-                    key={ch.slug}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => selectChapter(ch.index)}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-[#D63A2E] text-[#FAF7F2]'
-                        : isLightTheme
-                        ? 'hover:bg-[#141416]/6 text-[#141416]'
-                        : 'hover:bg-[#F7F5F0]/8 text-[#F7F5F0]'
-                    }`}
-                  >
-                    <span
-                      className={`font-mono text-[10.5px] tabular-nums ${
-                        isActive ? 'text-[#FAF7F2]/85' : 'text-[#D63A2E]'
+          <AnimatePresence>
+            {mobileJumpOpen && (
+              <m.div
+                key="mobile-jump-menu"
+                role="menu"
+                aria-label={lang === 'ar' ? 'انتقال سريع للفصول' : 'Quick jump to chapter'}
+                initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
+                animate={shouldReduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.96 }}
+                transition={shouldReduce ? FADE_QUICK : SPRING_SHEET}
+                style={{ transformOrigin: 'bottom center' }}
+                className={`min-w-[180px] rounded-2xl border p-1.5 backdrop-blur-xl shadow-[0_18px_42px_rgba(0,0,0,0.42)] ${
+                  isLightTheme
+                    ? 'bg-[#FAF7F2]/95 border-[#141416]/14 text-[#141416]'
+                    : 'bg-[#121214]/95 border-[#F7F5F0]/14 text-[#F7F5F0]'
+                }`}
+              >
+                {CHAPTER_IDS.map((ch) => {
+                  const isActive = ch.index === activeChapter;
+                  return (
+                    <button
+                      key={ch.slug}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => selectChapter(ch.index)}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#D63A2E] text-[#FAF7F2]'
+                          : isLightTheme
+                          ? 'hover:bg-[#141416]/6 text-[#141416]'
+                          : 'hover:bg-[#F7F5F0]/8 text-[#F7F5F0]'
                       }`}
                     >
-                      0{ch.index + 1}
-                    </span>
-                    <span>{lang === 'ar' ? ch.labelAr : ch.labelEn}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                      <span
+                        className={`font-mono text-[10.5px] tabular-nums ${
+                          isActive ? 'text-[#FAF7F2]/85' : 'text-[#D63A2E]'
+                        }`}
+                      >
+                        0{ch.index + 1}
+                      </span>
+                      <span>{lang === 'ar' ? ch.labelAr : ch.labelEn}</span>
+                    </button>
+                  );
+                })}
+              </m.div>
+            )}
+          </AnimatePresence>
 
           <nav
             aria-label={lang === 'ar' ? 'التنقل بين الفصول على الهاتف' : 'Mobile chapter navigation'}
@@ -656,21 +684,25 @@ export default function App() {
                 : 'bg-[#121214]/94 border-[#F7F5F0]/16 text-[#F7F5F0]'
             }`}
           >
-            <button
+            <m.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.88 }}
+              transition={SPRING_SNAPPY}
               onClick={() => stepChapter(-1)}
               disabled={activeChapter === 0}
               aria-label={lang === 'ar' ? 'الفصل السابق' : 'Previous chapter'}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-sm active:scale-95 disabled:opacity-30 cursor-pointer disabled:cursor-default transition-all"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-sm disabled:opacity-30 cursor-pointer disabled:cursor-default transition-opacity"
             >
               <span aria-hidden="true">↑</span>
-            </button>
+            </m.button>
 
-            <button
+            <m.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.94 }}
+              transition={SPRING_SNAPPY}
               onClick={() => setMobileJumpOpen((prev) => !prev)}
               aria-expanded={mobileJumpOpen}
-              className="px-2.5 py-1.5 rounded-full flex items-center gap-1.5 font-mono text-[11px] tabular-nums cursor-pointer active:scale-95 transition-transform"
+              className="px-2.5 py-1.5 rounded-full flex items-center gap-1.5 font-mono text-[11px] tabular-nums cursor-pointer"
             >
               <span className="text-[#D63A2E] font-medium">0{activeChapter + 1}</span>
               <span className={isLightTheme ? 'text-[#141416]/80' : 'text-[#F7F5F0]/85'}>
@@ -678,17 +710,19 @@ export default function App() {
                   ? CHAPTER_IDS[activeChapter].labelAr
                   : CHAPTER_IDS[activeChapter].labelEn}
               </span>
-            </button>
+            </m.button>
 
-            <button
+            <m.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.88 }}
+              transition={SPRING_SNAPPY}
               onClick={() => stepChapter(1)}
               disabled={activeChapter === 4}
               aria-label={lang === 'ar' ? 'الفصل التالي' : 'Next chapter'}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-sm active:scale-95 disabled:opacity-30 cursor-pointer disabled:cursor-default transition-all"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-sm disabled:opacity-30 cursor-pointer disabled:cursor-default transition-opacity"
             >
               <span aria-hidden="true">↓</span>
-            </button>
+            </m.button>
           </nav>
         </div>
       )}
@@ -699,5 +733,7 @@ export default function App() {
         hidden={anyOverlayOpen}
       />
     </div>
+    </MotionConfig>
+    </LazyMotion>
   );
 }

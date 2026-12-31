@@ -1,6 +1,9 @@
 import React from 'react';
+import { useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { SocialIcon } from './TechBrandIcons';
 import { Language, PROFILE } from '../data/portfolioData';
+import { SPRING_PLAYFUL } from '../lib/springs';
 
 interface FloatingWhatsAppProps {
   lang: Language;
@@ -13,6 +16,7 @@ export function FloatingWhatsApp({
   isLightTheme,
   hidden = false,
 }: FloatingWhatsAppProps) {
+  const shouldReduce = useReducedMotion();
   if (hidden) return null;
 
   const greeting =
@@ -29,7 +33,7 @@ export function FloatingWhatsApp({
       rel="noopener noreferrer"
       aria-label={label}
       title={label}
-      className="group fixed bottom-5 sm:bottom-7 end-5 sm:end-7 z-40 inline-flex items-center gap-0 hover:gap-2.5 focus-visible:outline-2 focus-visible:outline-[#25D366] focus-visible:outline-offset-4 transition-all duration-300"
+      className="group fixed safe-fixed-bottom-end z-40 inline-flex items-center gap-0 hover:gap-2.5 focus-visible:outline-2 focus-visible:outline-[#25D366] focus-visible:outline-offset-4 transition-all duration-300"
     >
       {/* Expandable Editorial Label on Hover (Desktop) */}
       <span
@@ -51,16 +55,19 @@ export function FloatingWhatsApp({
         />
 
         {/* Rotating luminous rim */}
-        <span
-          className="relative inline-flex items-center justify-center w-full h-full p-[2px] rounded-full overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45),0_0_24px_rgba(37,211,102,0.22)] transition-transform duration-300 group-hover:scale-[1.07] group-active:scale-95"
+        <m.span
+          whileHover={shouldReduce ? undefined : { scale: 1.07 }}
+          whileTap={shouldReduce ? undefined : { scale: 0.91 }}
+          transition={SPRING_PLAYFUL}
+          className="relative inline-flex items-center justify-center w-full h-full p-[2px] rounded-full overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.45),0_0_24px_rgba(37,211,102,0.22)]"
         >
           <span aria-hidden="true" className="wa-beam-track" />
 
           {/* Dark sculpted interior matching the portfolio's editorial finish */}
-          <span className="relative z-10 inline-flex items-center justify-center w-full h-full rounded-full bg-gradient-to-br from-[#13251B] via-[#0E1813] to-[#0A0A0B] text-[#25D366] group-hover:bg-gradient-to-br group-hover:from-[#25D366] group-hover:to-[#1CA952] group-hover:text-[#07140C] transition-all duration-300">
+          <span className="relative z-10 inline-flex items-center justify-center w-full h-full rounded-full bg-gradient-to-br from-[#13251B] via-[#0E1813] to-[#0A0A0B] text-[#25D366] group-hover:bg-gradient-to-br group-hover:from-[#25D366] group-hover:to-[#1CA952] group-hover:text-[#07140C] transition-colors duration-300">
             <SocialIcon name="whatsapp" className="w-[24px] h-[24px] sm:w-[26px] sm:h-[26px]" />
           </span>
-        </span>
+        </m.span>
       </span>
     </a>
   );

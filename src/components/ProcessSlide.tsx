@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
+import { useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Language } from '../data/portfolioData';
 import { ENGINEERING_PROCESS } from '../data/extraSectionsData';
+import { FADE_QUICK, SPRING_CARD } from '../lib/springs';
 
 interface ProcessSlideProps {
   lang: Language;
@@ -29,13 +32,14 @@ const STACK_TRANSFORMS = [
 
 export function ProcessSlide({ lang, onPrevChapter, onNextChapter }: ProcessSlideProps) {
   const [activeStep, setActiveStep] = useState(0);
+  const shouldReduce = useReducedMotion();
   const current = ENGINEERING_PROCESS[activeStep];
   const shortLabels = SHORT_LABELS[lang];
 
   return (
     <section
       aria-label={lang === 'ar' ? 'منهجية العمل' : 'The engineering process'}
-      className="w-full min-h-[100svh] bg-[#0A0A0B] text-[#F7F5F0] flex items-center pt-24 pb-28 lg:py-28 px-5 sm:px-10 lg:px-16"
+      className="w-full min-h-[100svh] bg-[#0A0A0B] text-[#F7F5F0] flex items-center safe-top-roomy safe-bottom-bar-offset safe-inline lg:py-28"
     >
       <div className="w-full max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-12 lg:gap-20 items-center editorial-reveal">
         {/* Left Column: Kinetic Headline + Step Copy + Selector Bar */}
@@ -128,17 +132,28 @@ export function ProcessSlide({ lang, onPrevChapter, onNextChapter }: ProcessSlid
               const tf = STACK_TRANSFORMS[idx];
 
               return (
-                <figure
+                <m.figure
                   key={step.step}
-                  style={{
-                    transform: isStacked
-                      ? `translate3d(${tf.x}px, ${tf.y}px, 0) rotate(${tf.rotate}deg) scale(${isCurrent ? 1 : 0.97})`
-                      : 'translate3d(44px, 28px, 0) rotate(8deg) scale(0.94)',
-                    opacity: isStacked ? 1 : 0,
-                    zIndex: idx + 1,
-                    transition:
-                      'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease',
-                  }}
+                  initial={false}
+                  animate={
+                    isStacked
+                      ? {
+                          x: shouldReduce ? 0 : tf.x,
+                          y: shouldReduce ? 0 : tf.y,
+                          rotate: shouldReduce ? 0 : tf.rotate,
+                          scale: shouldReduce ? 1 : isCurrent ? 1 : 0.97,
+                          opacity: 1,
+                        }
+                      : {
+                          x: shouldReduce ? 0 : 44,
+                          y: shouldReduce ? 0 : 28,
+                          rotate: shouldReduce ? 0 : 8,
+                          scale: shouldReduce ? 1 : 0.94,
+                          opacity: 0,
+                        }
+                  }
+                  transition={shouldReduce ? FADE_QUICK : SPRING_CARD}
+                  style={{ zIndex: idx + 1 }}
                   className="absolute inset-0 m-0 rounded-[8px] overflow-hidden bg-[#141418] border border-[#F7F5F0]/14 shadow-[0_24px_60px_rgba(0,0,0,0.68)] pointer-events-none"
                 >
                   <img
@@ -155,7 +170,7 @@ export function ProcessSlide({ lang, onPrevChapter, onNextChapter }: ProcessSlid
                       <span className="text-[#D63A2E]">{step.step}</span> · {shortLabels[idx]}
                     </span>
                   </figcaption>
-                </figure>
+                </m.figure>
               );
             })}
           </div>

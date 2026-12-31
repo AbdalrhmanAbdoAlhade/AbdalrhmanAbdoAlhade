@@ -58,7 +58,7 @@ export function DialogueFooterSlide({
       className="w-full min-h-[100svh] flex flex-col bg-[#0A0A0B]"
     >
       {/* Top Half: Warm Cream Editorial Dialogue Outro */}
-      <div className="relative bg-[#F4F0E8] text-[#141416] pt-28 sm:pt-32 pb-16 sm:pb-20 px-5 sm:px-10 lg:px-16 flex-1 flex items-center">
+      <div className="relative bg-[#F4F0E8] text-[#141416] safe-top-dialogue pb-16 sm:pb-20 safe-inline flex-1 flex items-center">
         <div className="w-full max-w-[1360px] mx-auto editorial-reveal">
           <div className="max-w-[780px]">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5B5954] mb-4">
@@ -180,7 +180,7 @@ export function DialogueFooterSlide({
       </div>
 
       {/* Bottom Half: Black Architectural Footer (Shimmering Beam CTA) */}
-      <footer className="bg-[#0A0A0B] text-[#F7F5F0] pt-14 sm:pt-16 pb-24 lg:pb-9 px-5 sm:px-10 lg:px-16 border-t border-[#F7F5F0]/10">
+      <footer className="bg-[#0A0A0B] text-[#F7F5F0] pt-14 sm:pt-16 safe-bottom-footer-offset safe-inline border-t border-[#F7F5F0]/10">
         <div className="w-full max-w-[1360px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-12 lg:gap-20 mb-14">
             {/* Brand Column */}

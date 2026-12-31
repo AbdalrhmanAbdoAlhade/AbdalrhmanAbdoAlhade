@@ -12,6 +12,7 @@ import {
 import { ProjectArtwork } from './ProjectArtwork';
 import { SocialIcon } from './TechBrandIcons';
 import { Language, PROFILE, ProjectItem, UI_COPY } from '../data/portfolioData';
+import { hapticLight, hapticSuccess, hapticWarning } from '../lib/haptics';
 
 function buildCaseStudy(project: ProjectItem, lang: Language) {
   const haystack = `${project.title} ${project.fullDescription} ${project.stack.join(' ')}`.toLowerCase();
@@ -131,10 +132,11 @@ export function ProjectModal({
     try {
       const shareUrl = `${window.location.origin}${window.location.pathname}#project/${encodeURIComponent(project.id)}`;
       await navigator.clipboard.writeText(shareUrl);
+      hapticSuccess();
       setLinkCopied(true);
       window.setTimeout(() => setLinkCopied(false), 2000);
     } catch {
-      // Ignore clipboard failure
+      hapticWarning();
     }
   };
 
@@ -153,14 +155,14 @@ export function ProjectModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/84 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center safe-modal-frame bg-black/84 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-[#121214] border border-[#F7F5F0]/14 overflow-hidden shadow-2xl"
+        className="w-full max-w-3xl max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex flex-col rounded-2xl bg-[#121214] border border-[#F7F5F0]/14 overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative h-56 sm:h-72 overflow-hidden shrink-0 bg-[#0A0A0B]">
@@ -201,7 +203,10 @@ export function ProjectModal({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                hapticLight();
+                onClose();
+              }}
               aria-label={copy.projects.close}
               className="w-9 h-9 rounded-full bg-black/65 hover:bg-[#D63A2E] text-[#F7F5F0] border border-[#F7F5F0]/20 flex items-center justify-center transition-colors cursor-pointer"
             >
@@ -282,7 +287,10 @@ export function ProjectModal({
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => onDiscussProject(project)}
+                onClick={() => {
+                  hapticLight();
+                  onDiscussProject(project);
+                }}
                 className="px-4 py-2 rounded-full border border-[#F7F5F0]/18 hover:border-[#D63A2E] text-xs font-medium text-[#F7F5F0] transition-colors cursor-pointer"
               >
                 {lang === 'ar' ? 'اطلب مشروعاً مشابهاً' : 'Discuss similar project'}
@@ -321,7 +329,10 @@ export function ProjectModal({
             <div className="pt-4 border-t border-[#F7F5F0]/10 flex items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={onPrev}
+                onClick={() => {
+                  hapticLight();
+                  onPrev?.();
+                }}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#F7F5F0]/14 hover:border-[#D63A2E] text-[12px] text-[#E7E5DE] hover:text-[#F7F5F0] transition-colors cursor-pointer"
               >
                 <PrevIcon className="w-3.5 h-3.5" />
@@ -336,7 +347,10 @@ export function ProjectModal({
 
               <button
                 type="button"
-                onClick={onNext}
+                onClick={() => {
+                  hapticLight();
+                  onNext?.();
+                }}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#F7F5F0]/14 hover:border-[#D63A2E] text-[12px] text-[#E7E5DE] hover:text-[#F7F5F0] transition-colors cursor-pointer"
               >
                 <span>{lang === 'ar' ? 'المشروع التالي' : 'Next'}</span>
@@ -480,10 +494,11 @@ export function ContactModal({
   const handleCopyBrief = async () => {
     try {
       await navigator.clipboard.writeText(formattedBrief);
+      hapticSuccess();
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback ignored if clipboard blocked
+      hapticWarning();
     }
   };
 
@@ -497,14 +512,14 @@ export function ContactModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/84 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center safe-modal-frame bg-black/84 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="inquiry-modal-title"
     >
       <div
-        className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl bg-[#121214] border border-[#F7F5F0]/14 shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex flex-col rounded-2xl bg-[#121214] border border-[#F7F5F0]/14 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header & Step Progress */}
@@ -526,7 +541,10 @@ export function ContactModal({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                hapticLight();
+                onClose();
+              }}
               aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
               className="w-9 h-9 rounded-full bg-[#F7F5F0]/[0.06] hover:bg-[#D63A2E] text-[#F7F5F0] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
@@ -543,7 +561,10 @@ export function ContactModal({
                 <button
                   key={label}
                   type="button"
-                  onClick={() => setStep(s)}
+                  onClick={() => {
+                    hapticLight();
+                    setStep(s);
+                  }}
                   className={`flex-1 text-start pb-2 border-b-2 font-mono text-[11px] whitespace-nowrap truncate transition-colors cursor-pointer ${
                     isCurrent
                       ? 'border-[#D63A2E] text-[#F7F5F0]'
@@ -576,7 +597,10 @@ export function ContactModal({
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => toggleScope(opt.id)}
+                      onClick={() => {
+                        hapticLight();
+                        toggleScope(opt.id);
+                      }}
                       className={`flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl border text-start text-[13.5px] transition-all cursor-pointer ${
                         selected
                           ? 'bg-[#D63A2E]/14 border-[#D63A2E] text-[#F7F5F0]'
@@ -613,7 +637,10 @@ export function ContactModal({
                       <button
                         key={opt.id}
                         type="button"
-                        onClick={() => setBudget(opt.id)}
+                        onClick={() => {
+                          hapticLight();
+                          setBudget(opt.id);
+                        }}
                         className={`px-4 py-3 rounded-xl border text-start text-[13.5px] transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#D63A2E]/14 border-[#D63A2E] text-[#F7F5F0]'
@@ -638,7 +665,10 @@ export function ContactModal({
                       <button
                         key={opt.id}
                         type="button"
-                        onClick={() => setTimeline(opt.id)}
+                        onClick={() => {
+                          hapticLight();
+                          setTimeline(opt.id);
+                        }}
                         className={`px-3.5 py-2.5 rounded-xl border text-center text-[12.5px] transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#D63A2E]/14 border-[#D63A2E] text-[#F7F5F0]'
@@ -735,7 +765,10 @@ export function ContactModal({
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3)}
+              onClick={() => {
+                hapticLight();
+                setStep((s) => (s - 1) as 1 | 2 | 3);
+              }}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#F7F5F0]/15 text-xs text-[#D4D1C8] hover:text-[#F7F5F0] cursor-pointer"
             >
               <BackIcon className="w-3.5 h-3.5" />
@@ -755,7 +788,10 @@ export function ContactModal({
           {step < 3 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3)}
+              onClick={() => {
+                hapticLight();
+                setStep((s) => (s + 1) as 1 | 2 | 3);
+              }}
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#D63A2E] hover:bg-[#E54A3D] text-[#F7F5F0] text-xs font-medium cursor-pointer transition-colors"
             >
               <span>{lang === 'ar' ? 'التالي' : 'Continue'}</span>

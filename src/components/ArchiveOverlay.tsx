@@ -104,7 +104,7 @@ export function ArchiveOverlay({
       className="fixed inset-0 z-50 bg-[#0A0A0B] text-[#F7F5F0] overflow-y-auto editorial-scroll"
     >
       {/* Sticky Minimal Top Bar */}
-      <div className="sticky top-0 z-20 bg-[#0A0A0B]/95 backdrop-blur-md border-b border-[#F7F5F0]/10 px-5 sm:px-10 lg:px-16 py-5">
+      <div className="sticky top-0 z-20 bg-[#0A0A0B]/95 backdrop-blur-md border-b border-[#F7F5F0]/10 safe-sticky-top pb-5 safe-inline">
         <div className="w-full max-w-[1360px] mx-auto flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h2 className="font-display text-2xl sm:text-3xl font-normal text-[#F7F5F0] truncate">
@@ -124,7 +124,7 @@ export function ArchiveOverlay({
       </div>
 
       {/* Controls */}
-      <div className="w-full max-w-[1360px] mx-auto px-5 sm:px-10 lg:px-16 py-8">
+      <div className="w-full max-w-[1360px] mx-auto safe-inline pt-8 pb-[max(3rem,env(safe-area-inset-bottom,0px))]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b border-[#F7F5F0]/10">
           {/* Primary Archive Tabs */}
           <div className="flex flex-wrap items-center gap-2">

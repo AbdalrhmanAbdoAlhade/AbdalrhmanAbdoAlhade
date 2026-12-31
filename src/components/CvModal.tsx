@@ -7,6 +7,7 @@ import {
   ProjectItem,
 } from '../data/portfolioData';
 import { CAREER_TIMELINE, TECH_MATRIX_CARDS } from '../data/extraSectionsData';
+import { hapticLight, hapticSuccess, hapticWarning } from '../lib/haptics';
 
 interface CvModalProps {
   open: boolean;
@@ -34,6 +35,7 @@ export function CvModal({ open, lang, projects, onClose }: CvModalProps) {
   if (!open) return null;
 
   const handlePrint = () => {
+    hapticLight();
     window.print();
   };
 
@@ -41,10 +43,11 @@ export function CvModal({ open, lang, projects, onClose }: CvModalProps) {
     try {
       const shareUrl = `${window.location.origin}${window.location.pathname}#cv`;
       await navigator.clipboard.writeText(shareUrl);
+      hapticSuccess();
       setCopiedLink(true);
       window.setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      // Ignore clipboard failure
+      hapticWarning();
     }
   };
 
@@ -52,7 +55,7 @@ export function CvModal({ open, lang, projects, onClose }: CvModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6 bg-black/84 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-[75] flex items-center justify-center safe-modal-frame bg-black/84 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -60,7 +63,7 @@ export function CvModal({ open, lang, projects, onClose }: CvModalProps) {
     >
       <div
         id="cv-printable-sheet"
-        className="w-full max-w-[840px] max-h-[92vh] overflow-y-auto editorial-scroll rounded-2xl bg-[#FAF7F2] text-[#141416] border border-[#141416]/12 shadow-2xl"
+        className="w-full max-w-[840px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto editorial-scroll rounded-2xl bg-[#FAF7F2] text-[#141416] border border-[#141416]/12 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Screen-only action toolbar */}

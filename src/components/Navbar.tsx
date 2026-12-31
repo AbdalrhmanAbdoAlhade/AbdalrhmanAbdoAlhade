@@ -1,7 +1,10 @@
 import React, { useEffect } from 'react';
+import { AnimatePresence, useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { ArrowUpRight } from 'lucide-react';
 import { SocialIcon } from './TechBrandIcons';
 import { Language, PROFILE } from '../data/portfolioData';
+import { FADE_QUICK, SPRING_CHAPTER } from '../lib/springs';
 
 export type ChapterIndex = 0 | 1 | 2 | 3 | 4;
 
@@ -45,6 +48,7 @@ export function Navbar({
   onOpenArchive,
   onOpenContact,
 }: NavbarProps) {
+  const shouldReduce = useReducedMotion();
   const labels = CHAPTER_LABELS[lang];
   const inkPrimary = isLightTheme && !menuOpen ? 'text-[#141416]' : 'text-[#F7F5F0]';
   const inkMuted = isLightTheme && !menuOpen ? 'text-[#5B5954]' : 'text-[#9E9C96]';
@@ -63,7 +67,7 @@ export function Navbar({
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-50 flex items-center justify-between gap-4 px-5 sm:px-10 lg:px-16 py-5 transition-colors duration-300 ${inkPrimary}`}
+        className={`fixed top-0 inset-x-0 z-50 flex items-center justify-between gap-4 safe-header pb-5 transition-colors duration-300 ${inkPrimary}`}
       >
         {/* Zone 1: Minimal social links */}
         <div className="flex items-center gap-4 shrink-0">
@@ -172,16 +176,26 @@ export function Navbar({
       </header>
 
       {/* Full-Screen Editorial Navigation Overlay */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-hidden={!menuOpen}
-        aria-label={lang === 'ar' ? 'قائمة الموقع' : 'Site navigation'}
-        className={`fixed inset-0 z-40 bg-[#0A0A0B]/98 backdrop-blur-md flex items-center px-6 sm:px-12 lg:px-24 transition-opacity duration-300 ${
-          menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-      >
-        <div className="w-full max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-12 items-end">
+      <AnimatePresence>
+        {menuOpen && (
+          <m.div
+            key="nav-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label={lang === 'ar' ? 'قائمة الموقع' : 'Site navigation'}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={FADE_QUICK}
+            className="fixed inset-0 z-40 bg-[#0A0A0B]/98 backdrop-blur-md flex items-center safe-menu-overlay overflow-y-auto"
+          >
+            <m.div
+              initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
+              animate={shouldReduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
+              transition={shouldReduce ? FADE_QUICK : SPRING_CHAPTER}
+              className="w-full max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-12 items-end"
+            >
           <nav className="flex flex-col gap-2 sm:gap-3">
             {labels.map((item, idx) => {
               const chapterIdx = idx as ChapterIndex;
@@ -266,8 +280,10 @@ export function Navbar({
               {lang === 'ar' ? 'مقرنا مصر — نعمل مع عملاء حول العالم' : 'Based in Egypt — Working Worldwide'}
             </p>
           </div>
-        </div>
-      </div>
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

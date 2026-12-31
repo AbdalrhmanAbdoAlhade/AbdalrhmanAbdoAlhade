@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ProjectArtwork } from './ProjectArtwork';
 import { Language, PROFILE, ProjectItem } from '../data/portfolioData';
+import { hapticLight } from '../lib/haptics';
 
 interface WorkSlideProps {
   lang: Language;
@@ -191,7 +192,7 @@ export function WorkSlide({
   return (
     <section
       aria-label={lang === 'ar' ? 'أعمال عبدالرحمن عبدالهادي المختارة' : 'Abdalrhman AbdoAlhade — Selected work'}
-      className="relative w-full h-full min-h-[100svh] flex flex-col justify-between bg-[#0A0A0B] text-[#F7F5F0] overflow-hidden pt-20 sm:pt-24 pb-24 lg:pb-10"
+      className="relative w-full h-full min-h-[100svh] flex flex-col justify-between bg-[#0A0A0B] text-[#F7F5F0] overflow-hidden safe-top-compact safe-bottom-bar-offset"
     >
       {/* Top Centered Display Name */}
       <div className="relative z-20 px-6 text-center editorial-reveal">
@@ -249,6 +250,7 @@ export function WorkSlide({
             type="button"
             onClick={() => {
               if (!dragRef.current.moved) {
+                hapticLight();
                 onSelectProject(project);
               }
             }}
@@ -283,6 +285,7 @@ export function WorkSlide({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
+            hapticLight();
             nudgeCarousel(-1);
           }}
           aria-label={lang === 'ar' ? 'المشروع السابق' : 'Previous projects'}
@@ -295,6 +298,7 @@ export function WorkSlide({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
+            hapticLight();
             nudgeCarousel(1);
           }}
           aria-label={lang === 'ar' ? 'المشروع التالي' : 'Next projects'}
@@ -321,7 +325,10 @@ export function WorkSlide({
         <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
           <button
             type="button"
-            onClick={onOpenArchive}
+            onClick={() => {
+              hapticLight();
+              onOpenArchive();
+            }}
             className="group inline-flex items-center gap-2 text-[13.5px] text-[#9E9C96] hover:text-[#F7F5F0] border-b border-[#F7F5F0]/15 hover:border-[#D63A2E] pb-1 transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>

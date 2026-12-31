@@ -38,7 +38,7 @@ export function AboutSlide({
   return (
     <section
       aria-label={lang === 'ar' ? 'نبذة عن المهندس' : 'About Abdalrhman AbdoAlhade'}
-      className="w-full min-h-[100svh] bg-[#F4F0E8] text-[#141416] flex items-center pt-24 pb-28 lg:py-28 px-5 sm:px-10 lg:px-16"
+      className="w-full min-h-[100svh] bg-[#F4F0E8] text-[#141416] flex items-center safe-top-roomy safe-bottom-bar-offset safe-inline lg:py-28"
     >
       <div className="w-full max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-12 lg:gap-20 items-center editorial-reveal">
         {/* Left Bio + Stats + Timeline */}
