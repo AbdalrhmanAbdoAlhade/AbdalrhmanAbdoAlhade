@@ -41,10 +41,13 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
   }
+
+  html {
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }ررر
 
   html[dir='rtl'] {
     font-family: 'Cairo', 'DM Sans', system-ui, sans-serif;
